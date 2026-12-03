@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => {
           short_name: 'Talk-to-Do',
           description: 'Say it once. An AI agent plans the actions and runs them on your phone.',
           theme_color: '#f4efe8',
-          background_color: '#f4efe8',
+          background_color: '#05040a',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',

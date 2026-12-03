@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#f6925a"/><path d="M146 268l78 78 148-170" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <clipPath id="c"><path d="M150 178c22-48 90-70 150-62 66 8 112 56 112 128 0 76-60 134-134 134-58 0-96-26-116-70-14-30-24-96-12-130z"/></clipPath>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0.35" stop-color="#05040c" stop-opacity=".95"/><stop offset="1" stop-color="#05040c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#05040a"/>
+  <g transform="translate(256 256) scale(1.16) translate(-256 -256)"><g clip-path="url(#c)">
+    <g filter="url(#b)">
+      <circle cx="170" cy="170" r="90" fill="#22d3ee"/>
+      <circle cx="350" cy="150" r="80" fill="#2dd4e8"/>
+      <circle cx="140" cy="330" r="90" fill="#8b5cf6"/>
+      <circle cx="260" cy="260" r="100" fill="#3b5bff"/>
+      <circle cx="380" cy="330" r="90" fill="#b45cf0"/>
+      <circle cx="330" cy="410" r="70" fill="#f472d0"/>
+      <circle cx="210" cy="400" r="60" fill="#2563eb"/>
+    </g>
+    <circle cx="256" cy="256" r="130" fill="url(#core)"/>
+  </g></g>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" filter="url(#g)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-width="4"/>
+  <g fill="none" stroke="#fff" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M200 206l56 50-56 50"/>
+    <path d="M308 200v112" stroke-linecap="butt"/>
+  </g>
+</svg>

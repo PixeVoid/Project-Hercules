@@ -546,6 +546,7 @@ export default function App() {
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
       <nav ref={navRef} className="lg-glass glass-clear absolute inset-x-3 bottom-2 rounded-[30px] px-2 py-2 lg:inset-x-auto lg:inset-y-0 lg:left-8 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-4">
+        <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-4 hidden size-12 rounded-[14px] lg:block" />
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {
             const active = n.id === tab || (n.id === 'settings' && showSettings);
