@@ -22,10 +22,6 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 );
 
-// Every glass surface gets live refraction (Chromium); others keep the frosted CSS blur.
-autoGlass([
-  ['.card', { bezel: 24, scale: 46, blur: 1 }],
-  ['.icon-btn', { bezel: 18, scale: 80, blur: 1 }],
-  ['.btn-ghost', { bezel: 18, scale: 60, blur: 1 }],
-  ['.glass-dark', { bezel: 26, scale: 90, blur: 1 }],
-]);
+// Only the small round buttons get live refraction (they all share one cached filter).
+// Cards and sheets use plain CSS glass: it costs nothing while scrolling or switching tabs.
+autoGlass([['.icon-btn', { bezel: 18, scale: 80, blur: 1 }]]);

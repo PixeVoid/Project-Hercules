@@ -39,6 +39,10 @@ export default function App() {
   const params = new URLSearchParams(location.search);
   const [tab, setTab] = useState(params.get('tab') || 'home');
   const [settings, setSettings] = useState(loadSettings);
+  const [visited, setVisited] = useState(() => new Set(['home']));
+  useEffect(() => {
+    setVisited((v) => (v.has(tab) ? v : new Set(v).add(tab)));
+  }, [tab]);
   const [showSettings, setShowSettings] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
   const [toasts, setToasts] = useState([]);
@@ -336,7 +340,7 @@ export default function App() {
 
         {/* Main */}
         <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-[170px] lg:px-10 lg:pb-[110px]">
-          {tab === 'home' && (
+          <div hidden={tab !== 'home'}>
             <div className="grid grid-cols-1 gap-4">
               {!hasChat && (
                 <div className="px-1">
@@ -428,10 +432,23 @@ export default function App() {
                 </Dashboard>
               )}
             </div>
+          </div>
+          {/* Tabs stay mounted once opened and are just hidden, so switching is instant */}
+          {visited.has('lists') && (
+            <div hidden={tab !== 'lists'}>
+              <ListsView />
+            </div>
           )}
-          {tab === 'lists' && <ListsView />}
-          {tab === 'chats' && <HistoryView currentId={chatId} onOpen={openChat} onNew={newChat} />}
-          {tab === 'activity' && <Timeline />}
+          {visited.has('chats') && (
+            <div hidden={tab !== 'chats'}>
+              <HistoryView currentId={chatId} onOpen={openChat} onNew={newChat} />
+            </div>
+          )}
+          {visited.has('activity') && (
+            <div hidden={tab !== 'activity'}>
+              <Timeline />
+            </div>
+          )}
         </main>
 
       </div>

@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react';
-import { useLiquidGlass } from '../liquidGlass.js';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { resetAll } from '../db.js';
@@ -26,21 +25,18 @@ function Toggle({ on, onChange, label }) {
 }
 
 export default function SettingsSheet({ settings, setSettings, onClose, notify }) {
-  const sheetRef = useRef(null);
-  useLiquidGlass(sheetRef, { bezel: 50, scale: 150 });
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const [confirmReset, setConfirmReset] = useState(false);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
+    <motion.div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+      <div className="absolute inset-0 bg-black/35" onClick={onClose} />
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-        ref={sheetRef}
-        className="safe-bottom glass relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[2rem] px-5 pt-3 md:rounded-[2rem]"
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="safe-bottom sheet-surface relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[2rem] px-5 pt-3 md:rounded-[2rem]"
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-200 dark:bg-white/15" />
         <div className="flex items-center justify-between">
