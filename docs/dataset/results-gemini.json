@@ -1,0 +1,1508 @@
+{
+ "summary": {
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-12-03T10:26:27.134Z",
+  "total": 63,
+  "intent_correct": 54,
+  "fully_correct": 52,
+  "avg_ms": 2667,
+  "by_category": {
+   "reminder": {
+    "n": 16,
+    "intent": 16,
+    "pass": 16
+   },
+   "list": {
+    "n": 9,
+    "intent": 9,
+    "pass": 9
+   },
+   "task": {
+    "n": 7,
+    "intent": 7,
+    "pass": 6
+   },
+   "message": {
+    "n": 3,
+    "intent": 2,
+    "pass": 2
+   },
+   "timer": {
+    "n": 3,
+    "intent": 1,
+    "pass": 1
+   },
+   "email": {
+    "n": 5,
+    "intent": 5,
+    "pass": 5
+   },
+   "calendar": {
+    "n": 5,
+    "intent": 5,
+    "pass": 5
+   },
+   "maps": {
+    "n": 2,
+    "intent": 0,
+    "pass": 0
+   },
+   "multi": {
+    "n": 5,
+    "intent": 1,
+    "pass": 0
+   },
+   "follow-up": {
+    "n": 4,
+    "intent": 4,
+    "pass": 4
+   },
+   "clarify": {
+    "n": 2,
+    "intent": 2,
+    "pass": 2
+   },
+   "chit-chat": {
+    "n": 2,
+    "intent": 2,
+    "pass": 2
+   }
+  },
+  "by_language": {
+   "en": {
+    "n": 52,
+    "intent": 43,
+    "pass": 42
+   },
+   "hinglish": {
+    "n": 11,
+    "intent": 11,
+    "pass": 10
+   }
+  }
+ },
+ "results": [
+  {
+   "id": "TC01",
+   "command": "Remind me to drink water in 2 minutes",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Drink water",
+      "datetime": "2026-12-03T14:07:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1578,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC02",
+   "command": "Remind me to pay rent Friday at 10am",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "datetime": "2026-12-04T10:00:00+05:30",
+      "text": "Pay rent"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 2031,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC03",
+   "command": "Remind me to call the bank tomorrow at 11am",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Call the bank",
+      "datetime": "2026-12-04T11:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1557,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC04",
+   "command": "Remind me to take my medicine tonight",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Take my medicine",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 5540,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC05",
+   "command": "Remind me to submit the assignment on Monday morning",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "datetime": "2026-12-07T09:00:00+05:30",
+      "text": "Submit the assignment"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 4415,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC06",
+   "command": "Remind me in 2 hours to check the oven",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Check the oven",
+      "datetime": "2026-12-03T16:05:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 625,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC07",
+   "command": "Call mom tonight",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Call mom",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 879,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC08",
+   "command": "Remind me to water the plants tomorrow evening",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Water the plants",
+      "datetime": "2026-12-04T18:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 876,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC09",
+   "command": "Remind me at 6pm to leave for the station",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Leave for the station",
+      "datetime": "2026-12-03T18:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 4184,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC10",
+   "command": "Remind me to renew my bus pass on Saturday at 8:30 am",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Renew bus pass",
+      "datetime": "2026-12-05T08:30:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 3472,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC11",
+   "command": "kal subah 8 baje gym yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "datetime": "2026-12-04T08:00:00+05:30",
+      "text": "Gym"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 7080,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC12",
+   "command": "aaj raat 10 baje mummy ko call karna yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "datetime": "2026-12-03T22:00:00+05:30",
+      "text": "Call mummy"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 717,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC13",
+   "command": "kal shaam 5 baje meeting yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "datetime": "2026-12-04T17:00:00+05:30",
+      "text": "Meeting"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1556,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC14",
+   "command": "doodh aur ande groceries mein add karo",
+   "language": "hinglish",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "Milk",
+       "Eggs"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1018,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC15",
+   "command": "kal subah 7 baje uthne ka reminder lagao",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Wake up",
+      "datetime": "2026-12-04T07:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 5016,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC16",
+   "command": "2 ghante baad dawai lena yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Take medicine",
+      "datetime": "2026-12-03T16:05:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 3032,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC17",
+   "command": "Monday ko project submit karna hai, urgent hai",
+   "language": "hinglish",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "due": "2026-12-07T09:00:00+05:30",
+      "title": "Submit project",
+      "priority": "high"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 3780,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC18",
+   "command": "Riya ko WhatsApp karo ki main late hoon",
+   "language": "hinglish",
+   "category": "message",
+   "expected_tools": [
+    "send_message"
+   ],
+   "actual": [
+    {
+     "tool": "send_message",
+     "args": {
+      "to": "Riya",
+      "text": "I am running late.",
+      "channel": "whatsapp"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 2893,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC19",
+   "command": "10 minute ka timer lagao",
+   "language": "hinglish",
+   "category": "timer",
+   "expected_tools": [
+    "set_timer"
+   ],
+   "actual": [
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 10
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 5700,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC20",
+   "command": "shaam 6 baje bread lena yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "datetime": "2026-12-03T18:00:00+05:30",
+      "text": "Buy bread"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 4458,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC21",
+   "command": "I need to finish the report by Thursday, it's urgent",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "priority": "high",
+      "due": "2026-12-04T09:00:00+05:30",
+      "title": "Finish the report"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 5711,
+   "intent": true,
+   "pass": false
+  },
+  {
+   "id": "TC22",
+   "command": "Add a task to clean my room",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Clean my room"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 520,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC23",
+   "command": "I have to book train tickets for the trip",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Book train tickets for the trip"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 409,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC24",
+   "command": "Add an important task: prepare slides for the presentation",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Prepare slides for the presentation",
+      "priority": "high"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1272,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC25",
+   "command": "Finish the lab record by Saturday",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "due": "2026-12-05T09:00:00+05:30",
+      "title": "Finish the lab record"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 7272,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC26",
+   "command": "Task: pay the electricity bill by Monday, it's ASAP",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Pay the electricity bill",
+      "priority": "high",
+      "due": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 3868,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC27",
+   "command": "Add eggs, bread and butter to my grocery list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "eggs",
+       "bread",
+       "butter"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1669,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC28",
+   "command": "Add milk to groceries",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 4608,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC29",
+   "command": "Pack charger, passport and headphones for the trip",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "charger",
+       "passport",
+       "headphones"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 6363,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC30",
+   "command": "Put tomatoes and onions on the shopping list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "tomatoes",
+       "onions"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 746,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC31",
+   "command": "Add sunscreen to my packing list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "sunscreen"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 3754,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC32",
+   "command": "Add Dune and Atomic Habits to my reading list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "items": [
+       "Dune",
+       "Atomic Habits"
+      ],
+      "list_name": "reading"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 3061,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC33",
+   "command": "Buy rice and dal",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "items": [
+       "rice",
+       "dal"
+      ],
+      "list_name": "groceries"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 875,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC34",
+   "command": "Add a birthday card to the gift list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "items": [
+       "birthday card"
+      ],
+      "list_name": "gift"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 640,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC35",
+   "command": "Email my landlord that the rent is coming",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "landlord",
+      "body": "Hi,\n\nJust letting you know that the rent is coming soon.\n\n– Ankit",
+      "subject": "Rent payment"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 780,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC36",
+   "command": "Email my professor that I'll miss class Monday because I'm sick",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "body": "Dear Professor,\n\nI am writing to let you know that I will unfortunately miss class on Monday as I am feeling unwell.\n\nBest regards,\n– Ankit",
+      "to": "professor",
+      "subject": "Absence from class on Monday"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 4420,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC37",
+   "command": "Write an email to HR asking for a leave on Friday",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "subject": "Leave Request - Dec 4, 2026",
+      "body": "Dear HR,\n\nI would like to request leave for this Friday, December 4, 2026.\n\nBest regards,\n– Ankit",
+      "to": "HR"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1336,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC38",
+   "command": "Mail my manager that I'll be 15 minutes late today",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "subject": "Running 15 minutes late today",
+      "body": "Hi,\n\nI will be 15 minutes late today.\n\n– Ankit",
+      "to": "manager"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 846,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC39",
+   "command": "Send an email to rahul@example.com saying the meeting is moved to 4pm",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "rahul@example.com",
+      "subject": "Meeting rescheduled to 4 PM",
+      "body": "Hi Rahul,\n\nJust letting you know that our meeting has been moved to 4 PM today.\n\nBest,\n– Ankit"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 676,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC40",
+   "command": "Meeting with Riya tomorrow 4pm at Starbucks",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "start": "2026-12-04T16:00:00+05:30",
+      "end": "2026-12-04T17:00:00+05:30",
+      "location": "Starbucks",
+      "title": "Meeting with Riya"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 7702,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC41",
+   "command": "Schedule a dentist appointment on Saturday at 11am",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "start": "2026-12-05T11:00:00+05:30",
+      "title": "Dentist appointment",
+      "end": "2026-12-05T12:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 1118,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC42",
+   "command": "Lunch with Aman on Monday at 1pm",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Lunch with Aman",
+      "end": "2026-12-07T14:00:00+05:30",
+      "start": "2026-12-07T13:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 2534,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC43",
+   "command": "Book a team call Friday 3pm to 4pm",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Team Call",
+      "end": "2026-12-04T16:00:00+05:30",
+      "start": "2026-12-04T15:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 554,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC44",
+   "command": "Add project review to my calendar on Tuesday at 10am in Room 204",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Project review",
+      "start": "2026-12-08T10:00:00+05:30",
+      "location": "Room 204"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 5570,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC45",
+   "command": "WhatsApp Riya that I am running late",
+   "language": "en",
+   "category": "message",
+   "expected_tools": [
+    "send_message"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 19.208483767s.",
+   "provider": "error",
+   "ms": 706,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC46",
+   "command": "Text dad that I reached home",
+   "language": "en",
+   "category": "message",
+   "expected_tools": [
+    "send_message"
+   ],
+   "actual": [
+    {
+     "tool": "send_message",
+     "args": {
+      "channel": "sms",
+      "text": "I reached home",
+      "to": "dad"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 703,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC47",
+   "command": "Set a timer for 10 minutes for pasta",
+   "language": "en",
+   "category": "timer",
+   "expected_tools": [
+    "set_timer"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 17.185288529s.",
+   "provider": "error",
+   "ms": 713,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC48",
+   "command": "Start a 25 minute timer",
+   "language": "en",
+   "category": "timer",
+   "expected_tools": [
+    "set_timer"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 16.161657643s.",
+   "provider": "error",
+   "ms": 726,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC49",
+   "command": "Directions to the nearest pharmacy",
+   "language": "en",
+   "category": "maps",
+   "expected_tools": [
+    "open_maps"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 15.147624152s.",
+   "provider": "error",
+   "ms": 710,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC50",
+   "command": "Navigate to Connaught Place",
+   "language": "en",
+   "category": "maps",
+   "expected_tools": [
+    "open_maps"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14.143969725s.",
+   "provider": "error",
+   "ms": 702,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC51",
+   "command": "Remind me to pay rent Friday at 10am, email my landlord that it's coming, and add milk and eggs to groceries.",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "create_reminder",
+    "draft_email",
+    "add_to_list"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 13.133372209s.",
+   "provider": "error",
+   "ms": 710,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC52",
+   "command": "Add bread to groceries and remind me to call mom tonight",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "add_to_list",
+    "create_reminder"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 12.064270504s.",
+   "provider": "error",
+   "ms": 771,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC53",
+   "command": "Meeting with the team tomorrow at 10am and remind me to prepare notes tonight",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "add_calendar_event",
+    "create_reminder"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 11.042678824s.",
+   "provider": "error",
+   "ms": 719,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC54",
+   "command": "Pack my laptop and charger, and set a timer for 5 minutes",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "add_to_list",
+    "set_timer"
+   ],
+   "actual": [],
+   "reply": "ERROR: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 10.025818873s.",
+   "provider": "error",
+   "ms": 716,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC55",
+   "command": "kal subah 9 baje doctor appointment calendar mein daalo aur doodh groceries mein add karo",
+   "language": "hinglish",
+   "category": "multi",
+   "expected_tools": [
+    "add_calendar_event",
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "start": "2026-12-04T09:00:00+05:30",
+      "title": "Doctor Appointment"
+     }
+    },
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "doodh"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 2 things.",
+   "provider": "gemini",
+   "ms": 1334,
+   "intent": true,
+   "pass": false
+  },
+  {
+   "id": "TC56",
+   "command": "make it 9am",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "reminder",
+      "item_id": 3,
+      "changes": {
+       "datetime": "2026-12-04T09:00:00+05:30"
+      }
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 7105,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC57",
+   "command": "move that to Saturday",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "changes": {
+       "start": "2026-12-05T16:00:00+05:30"
+      },
+      "item_id": 5,
+      "item_type": "event"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 8141,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC58",
+   "command": "actually make the rent reminder 7pm",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "reminder",
+      "item_id": 3,
+      "changes": {
+       "datetime": "2026-12-04T19:00:00+05:30"
+      }
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 645,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC59",
+   "command": "change the report task to high priority",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "changes": {
+       "priority": "high"
+      },
+      "item_id": 4,
+      "item_type": "task"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "gemini",
+   "ms": 7581,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC60",
+   "command": "Remind me",
+   "language": "en",
+   "category": "clarify",
+   "expected_tools": [
+    "ask_user"
+   ],
+   "actual": [
+    {
+     "tool": "ask_user",
+     "args": {
+      "question": "What would you like me to remind you about and when?"
+     }
+    }
+   ],
+   "reply": "What would you like me to remind you about and when?",
+   "provider": "gemini",
+   "ms": 1748,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC61",
+   "command": "Email someone",
+   "language": "en",
+   "category": "clarify",
+   "expected_tools": [
+    "ask_user"
+   ],
+   "actual": [
+    {
+     "tool": "ask_user",
+     "args": {
+      "question": "Who would you like to email and what should it say?"
+     }
+    }
+   ],
+   "reply": "Who would you like to email and what should it say?",
+   "provider": "gemini",
+   "ms": 633,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC62",
+   "command": "how are you",
+   "language": "en",
+   "category": "chit-chat",
+   "expected_tools": [],
+   "actual": [],
+   "reply": "I'm doing well, thanks! How can I help you today?",
+   "provider": "gemini",
+   "ms": 6114,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC63",
+   "command": "thanks!",
+   "language": "en",
+   "category": "chit-chat",
+   "expected_tools": [],
+   "actual": [],
+   "reply": "You're very welcome! Let me know if you need anything else.",
+   "provider": "gemini",
+   "ms": 852,
+   "intent": true,
+   "pass": true
+  }
+ ]
+}

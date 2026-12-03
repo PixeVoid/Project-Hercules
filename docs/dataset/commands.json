@@ -1,0 +1,1328 @@
+{
+ "about": "Evaluation dataset for the Talk-to-Do planner. Written by hand for testing; it is NOT training data (no model is trained in this project).",
+ "reference_now": "2026-12-03T14:05:00+05:30 (Thursday)",
+ "timezone": "Asia/Kolkata",
+ "matching_rules": {
+  "datetime/start/end": "same instant",
+  "due": "same calendar date",
+  "list_name/priority/channel/item_type": "equal (a|b = either is fine)",
+  "items": "each expected word appears in one of the returned items",
+  "minutes/item_id": "equal number",
+  "other text fields": "contains one of the keywords (a|b)"
+ },
+ "commands": [
+  {
+   "id": "TC01",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to drink water in 2 minutes",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "water",
+      "datetime": "2026-12-03T14:07:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC02",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to pay rent Friday at 10am",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "rent",
+      "datetime": "2026-12-04T10:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC03",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to call the bank tomorrow at 11am",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "bank",
+      "datetime": "2026-12-04T11:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC04",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to take my medicine tonight",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "medicine",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC05",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to submit the assignment on Monday morning",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "assignment",
+      "datetime": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC06",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me in 2 hours to check the oven",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "oven",
+      "datetime": "2026-12-03T16:05:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC07",
+   "language": "en",
+   "category": "reminder",
+   "command": "Call mom tonight",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "mom",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC08",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to water the plants tomorrow evening",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "plant",
+      "datetime": "2026-12-04T18:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC09",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me at 6pm to leave for the station",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "station",
+      "datetime": "2026-12-03T18:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC10",
+   "language": "en",
+   "category": "reminder",
+   "command": "Remind me to renew my bus pass on Saturday at 8:30 am",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "bus pass",
+      "datetime": "2026-12-05T08:30:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC11",
+   "language": "hinglish",
+   "category": "reminder",
+   "command": "kal subah 8 baje gym yaad dilana",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "gym",
+      "datetime": "2026-12-04T08:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC12",
+   "language": "hinglish",
+   "category": "reminder",
+   "command": "aaj raat 10 baje mummy ko call karna yaad dilana",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "call|mom|mummy",
+      "datetime": "2026-12-03T22:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC13",
+   "language": "hinglish",
+   "category": "reminder",
+   "command": "kal shaam 5 baje meeting yaad dilana",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "meeting",
+      "datetime": "2026-12-04T17:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC14",
+   "language": "hinglish",
+   "category": "list",
+   "command": "doodh aur ande groceries mein add karo",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk",
+       "egg"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC15",
+   "language": "hinglish",
+   "category": "reminder",
+   "command": "kal subah 7 baje uthne ka reminder lagao",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "wake|uth|get up",
+      "datetime": "2026-12-04T07:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC16",
+   "language": "hinglish",
+   "category": "reminder",
+   "command": "2 ghante baad dawai lena yaad dilana",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "medicine|dawai|meds",
+      "datetime": "2026-12-03T16:05:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC17",
+   "language": "hinglish",
+   "category": "task",
+   "command": "Monday ko project submit karna hai, urgent hai",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "project",
+      "priority": "high",
+      "due": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC18",
+   "language": "hinglish",
+   "category": "message",
+   "command": "Riya ko WhatsApp karo ki main late hoon",
+   "recent": [],
+   "expected_tools": [
+    "send_message"
+   ],
+   "expected": [
+    {
+     "tool": "send_message",
+     "args": {
+      "channel": "whatsapp",
+      "to": "Riya",
+      "text": "late"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC19",
+   "language": "hinglish",
+   "category": "timer",
+   "command": "10 minute ka timer lagao",
+   "recent": [],
+   "expected_tools": [
+    "set_timer"
+   ],
+   "expected": [
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC20",
+   "language": "hinglish",
+   "category": "reminder",
+   "command": "shaam 6 baje bread lena yaad dilana",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "bread",
+      "datetime": "2026-12-03T18:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC21",
+   "language": "en",
+   "category": "task",
+   "command": "I need to finish the report by Thursday, it's urgent",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "report",
+      "priority": "high",
+      "due": "2026-12-10T09:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC22",
+   "language": "en",
+   "category": "task",
+   "command": "Add a task to clean my room",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "room"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC23",
+   "language": "en",
+   "category": "task",
+   "command": "I have to book train tickets for the trip",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "ticket"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC24",
+   "language": "en",
+   "category": "task",
+   "command": "Add an important task: prepare slides for the presentation",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "slides",
+      "priority": "high"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC25",
+   "language": "en",
+   "category": "task",
+   "command": "Finish the lab record by Saturday",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "lab",
+      "due": "2026-12-05T09:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC26",
+   "language": "en",
+   "category": "task",
+   "command": "Task: pay the electricity bill by Monday, it's ASAP",
+   "recent": [],
+   "expected_tools": [
+    "add_task"
+   ],
+   "expected": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "electricity",
+      "priority": "high",
+      "due": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC27",
+   "language": "en",
+   "category": "list",
+   "command": "Add eggs, bread and butter to my grocery list",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "egg",
+       "bread",
+       "butter"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC28",
+   "language": "en",
+   "category": "list",
+   "command": "Add milk to groceries",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC29",
+   "language": "en",
+   "category": "list",
+   "command": "Pack charger, passport and headphones for the trip",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "charger",
+       "passport",
+       "headphone"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC30",
+   "language": "en",
+   "category": "list",
+   "command": "Put tomatoes and onions on the shopping list",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "shopping|groceries|shopping list",
+      "items": [
+       "tomato",
+       "onion"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC31",
+   "language": "en",
+   "category": "list",
+   "command": "Add sunscreen to my packing list",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "sunscreen"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC32",
+   "language": "en",
+   "category": "list",
+   "command": "Add Dune and Atomic Habits to my reading list",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "reading|reading list",
+      "items": [
+       "dune",
+       "atomic habits"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC33",
+   "language": "en",
+   "category": "list",
+   "command": "Buy rice and dal",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "rice",
+       "dal"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC34",
+   "language": "en",
+   "category": "list",
+   "command": "Add a birthday card to the gift list",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "gift|gifts",
+      "items": [
+       "birthday card"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC35",
+   "language": "en",
+   "category": "email",
+   "command": "Email my landlord that the rent is coming",
+   "recent": [],
+   "expected_tools": [
+    "draft_email"
+   ],
+   "expected": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "landlord",
+      "body": "rent"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC36",
+   "language": "en",
+   "category": "email",
+   "command": "Email my professor that I'll miss class Monday because I'm sick",
+   "recent": [],
+   "expected_tools": [
+    "draft_email"
+   ],
+   "expected": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "professor",
+      "body": "sick|unwell|ill"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC37",
+   "language": "en",
+   "category": "email",
+   "command": "Write an email to HR asking for a leave on Friday",
+   "recent": [],
+   "expected_tools": [
+    "draft_email"
+   ],
+   "expected": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "hr",
+      "body": "leave"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC38",
+   "language": "en",
+   "category": "email",
+   "command": "Mail my manager that I'll be 15 minutes late today",
+   "recent": [],
+   "expected_tools": [
+    "draft_email"
+   ],
+   "expected": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "manager",
+      "body": "late"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC39",
+   "language": "en",
+   "category": "email",
+   "command": "Send an email to rahul@example.com saying the meeting is moved to 4pm",
+   "recent": [],
+   "expected_tools": [
+    "draft_email"
+   ],
+   "expected": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "rahul@example.com",
+      "body": "4"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC40",
+   "language": "en",
+   "category": "calendar",
+   "command": "Meeting with Riya tomorrow 4pm at Starbucks",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "riya",
+      "start": "2026-12-04T16:00:00+05:30",
+      "location": "starbucks"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC41",
+   "language": "en",
+   "category": "calendar",
+   "command": "Schedule a dentist appointment on Saturday at 11am",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "dentist",
+      "start": "2026-12-05T11:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC42",
+   "language": "en",
+   "category": "calendar",
+   "command": "Lunch with Aman on Monday at 1pm",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "aman",
+      "start": "2026-12-07T13:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC43",
+   "language": "en",
+   "category": "calendar",
+   "command": "Book a team call Friday 3pm to 4pm",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "team|call",
+      "start": "2026-12-04T15:00:00+05:30",
+      "end": "2026-12-04T16:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC44",
+   "language": "en",
+   "category": "calendar",
+   "command": "Add project review to my calendar on Tuesday at 10am in Room 204",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "review",
+      "start": "2026-12-08T10:00:00+05:30",
+      "location": "204"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC45",
+   "language": "en",
+   "category": "message",
+   "command": "WhatsApp Riya that I am running late",
+   "recent": [],
+   "expected_tools": [
+    "send_message"
+   ],
+   "expected": [
+    {
+     "tool": "send_message",
+     "args": {
+      "channel": "whatsapp",
+      "to": "Riya",
+      "text": "late"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC46",
+   "language": "en",
+   "category": "message",
+   "command": "Text dad that I reached home",
+   "recent": [],
+   "expected_tools": [
+    "send_message"
+   ],
+   "expected": [
+    {
+     "tool": "send_message",
+     "args": {
+      "channel": "sms",
+      "to": "dad",
+      "text": "home|reached"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC47",
+   "language": "en",
+   "category": "timer",
+   "command": "Set a timer for 10 minutes for pasta",
+   "recent": [],
+   "expected_tools": [
+    "set_timer"
+   ],
+   "expected": [
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 10,
+      "label": "pasta"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC48",
+   "language": "en",
+   "category": "timer",
+   "command": "Start a 25 minute timer",
+   "recent": [],
+   "expected_tools": [
+    "set_timer"
+   ],
+   "expected": [
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 25
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC49",
+   "language": "en",
+   "category": "maps",
+   "command": "Directions to the nearest pharmacy",
+   "recent": [],
+   "expected_tools": [
+    "open_maps"
+   ],
+   "expected": [
+    {
+     "tool": "open_maps",
+     "args": {
+      "query": "pharmacy"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC50",
+   "language": "en",
+   "category": "maps",
+   "command": "Navigate to Connaught Place",
+   "recent": [],
+   "expected_tools": [
+    "open_maps"
+   ],
+   "expected": [
+    {
+     "tool": "open_maps",
+     "args": {
+      "query": "connaught"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC51",
+   "language": "en",
+   "category": "multi",
+   "command": "Remind me to pay rent Friday at 10am, email my landlord that it's coming, and add milk and eggs to groceries.",
+   "recent": [],
+   "expected_tools": [
+    "create_reminder",
+    "draft_email",
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "rent",
+      "datetime": "2026-12-04T10:00:00+05:30"
+     }
+    },
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "landlord",
+      "body": "rent"
+     }
+    },
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk",
+       "egg"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC52",
+   "language": "en",
+   "category": "multi",
+   "command": "Add bread to groceries and remind me to call mom tonight",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list",
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "bread"
+      ]
+     }
+    },
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "mom",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC53",
+   "language": "en",
+   "category": "multi",
+   "command": "Meeting with the team tomorrow at 10am and remind me to prepare notes tonight",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event",
+    "create_reminder"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "team",
+      "start": "2026-12-04T10:00:00+05:30"
+     }
+    },
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "notes",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC54",
+   "language": "en",
+   "category": "multi",
+   "command": "Pack my laptop and charger, and set a timer for 5 minutes",
+   "recent": [],
+   "expected_tools": [
+    "add_to_list",
+    "set_timer"
+   ],
+   "expected": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "laptop",
+       "charger"
+      ]
+     }
+    },
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC55",
+   "language": "hinglish",
+   "category": "multi",
+   "command": "kal subah 9 baje doctor appointment calendar mein daalo aur doodh groceries mein add karo",
+   "recent": [],
+   "expected_tools": [
+    "add_calendar_event",
+    "add_to_list"
+   ],
+   "expected": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "doctor",
+      "start": "2026-12-04T09:00:00+05:30"
+     }
+    },
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC56",
+   "language": "en",
+   "category": "follow-up",
+   "command": "make it 9am",
+   "recent": [
+    {
+     "id": 3,
+     "type": "reminder",
+     "text": "Pay rent",
+     "datetime": "2026-12-04T10:00:00+05:30"
+    }
+   ],
+   "expected_tools": [
+    "update_item"
+   ],
+   "expected": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "reminder",
+      "item_id": 3,
+      "changes": {
+       "datetime": "2026-12-04T09:00:00+05:30"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC57",
+   "language": "en",
+   "category": "follow-up",
+   "command": "move that to Saturday",
+   "recent": [
+    {
+     "id": 5,
+     "type": "event",
+     "title": "Meeting with Riya",
+     "start": "2026-12-04T16:00:00+05:30",
+     "end": "2026-12-04T17:00:00+05:30",
+     "location": "Starbucks"
+    }
+   ],
+   "expected_tools": [
+    "update_item"
+   ],
+   "expected": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "event",
+      "item_id": 5,
+      "changes": {
+       "start": "2026-12-05T16:00:00+05:30"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC58",
+   "language": "en",
+   "category": "follow-up",
+   "command": "actually make the rent reminder 7pm",
+   "recent": [
+    {
+     "id": 3,
+     "type": "reminder",
+     "text": "Pay rent",
+     "datetime": "2026-12-04T10:00:00+05:30"
+    },
+    {
+     "id": 4,
+     "type": "task",
+     "title": "Finish the report",
+     "due": "2026-12-10T09:00:00+05:30",
+     "priority": "medium"
+    }
+   ],
+   "expected_tools": [
+    "update_item"
+   ],
+   "expected": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "reminder",
+      "item_id": 3,
+      "changes": {
+       "datetime": "2026-12-04T19:00:00+05:30"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC59",
+   "language": "en",
+   "category": "follow-up",
+   "command": "change the report task to high priority",
+   "recent": [
+    {
+     "id": 3,
+     "type": "reminder",
+     "text": "Pay rent",
+     "datetime": "2026-12-04T10:00:00+05:30"
+    },
+    {
+     "id": 4,
+     "type": "task",
+     "title": "Finish the report",
+     "due": "2026-12-10T09:00:00+05:30",
+     "priority": "medium"
+    }
+   ],
+   "expected_tools": [
+    "update_item"
+   ],
+   "expected": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "task",
+      "item_id": 4,
+      "changes": {
+       "priority": "high"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "TC60",
+   "language": "en",
+   "category": "clarify",
+   "command": "Remind me",
+   "recent": [],
+   "expected_tools": [
+    "ask_user"
+   ],
+   "expected": [
+    {
+     "tool": "ask_user",
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "TC61",
+   "language": "en",
+   "category": "clarify",
+   "command": "Email someone",
+   "recent": [],
+   "expected_tools": [
+    "ask_user"
+   ],
+   "expected": [
+    {
+     "tool": "ask_user",
+     "args": {}
+    }
+   ]
+  },
+  {
+   "id": "TC62",
+   "language": "en",
+   "category": "chit-chat",
+   "command": "how are you",
+   "recent": [],
+   "expected_tools": [],
+   "expected": []
+  },
+  {
+   "id": "TC63",
+   "language": "en",
+   "category": "chit-chat",
+   "command": "thanks!",
+   "recent": [],
+   "expected_tools": [],
+   "expected": []
+  }
+ ]
+}

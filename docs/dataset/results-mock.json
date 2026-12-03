@@ -1,0 +1,1576 @@
+{
+ "summary": {
+  "provider": "mock",
+  "model": "rule-based (shared/mock.js)",
+  "run_at": "2026-12-03T10:23:16.731Z",
+  "total": 63,
+  "intent_correct": 52,
+  "fully_correct": 49,
+  "avg_ms": 0,
+  "by_category": {
+   "reminder": {
+    "n": 16,
+    "intent": 16,
+    "pass": 15
+   },
+   "list": {
+    "n": 9,
+    "intent": 8,
+    "pass": 8
+   },
+   "task": {
+    "n": 7,
+    "intent": 6,
+    "pass": 6
+   },
+   "message": {
+    "n": 3,
+    "intent": 2,
+    "pass": 2
+   },
+   "timer": {
+    "n": 3,
+    "intent": 1,
+    "pass": 1
+   },
+   "email": {
+    "n": 5,
+    "intent": 4,
+    "pass": 3
+   },
+   "calendar": {
+    "n": 5,
+    "intent": 4,
+    "pass": 4
+   },
+   "maps": {
+    "n": 2,
+    "intent": 2,
+    "pass": 2
+   },
+   "multi": {
+    "n": 5,
+    "intent": 4,
+    "pass": 4
+   },
+   "follow-up": {
+    "n": 4,
+    "intent": 3,
+    "pass": 2
+   },
+   "clarify": {
+    "n": 2,
+    "intent": 0,
+    "pass": 0
+   },
+   "chit-chat": {
+    "n": 2,
+    "intent": 2,
+    "pass": 2
+   }
+  },
+  "by_language": {
+   "en": {
+    "n": 52,
+    "intent": 45,
+    "pass": 43
+   },
+   "hinglish": {
+    "n": 11,
+    "intent": 7,
+    "pass": 6
+   }
+  }
+ },
+ "results": [
+  {
+   "id": "TC01",
+   "command": "Remind me to drink water in 2 minutes",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Drink water",
+      "datetime": "2026-12-03T14:07:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 2,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC02",
+   "command": "Remind me to pay rent Friday at 10am",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Pay rent",
+      "datetime": "2026-12-04T10:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 1,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC03",
+   "command": "Remind me to call the bank tomorrow at 11am",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Call the bank",
+      "datetime": "2026-12-04T11:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC04",
+   "command": "Remind me to take my medicine tonight",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Take my medicine",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 1,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC05",
+   "command": "Remind me to submit the assignment on Monday morning",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Submit the assignment",
+      "datetime": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC06",
+   "command": "Remind me in 2 hours to check the oven",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Check the oven",
+      "datetime": "2026-12-03T16:05:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC07",
+   "command": "Call mom tonight",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Call mom",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC08",
+   "command": "Remind me to water the plants tomorrow evening",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Water the plants",
+      "datetime": "2026-12-04T18:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC09",
+   "command": "Remind me at 6pm to leave for the station",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Leave for the station",
+      "datetime": "2026-12-03T18:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC10",
+   "command": "Remind me to renew my bus pass on Saturday at 8:30 am",
+   "language": "en",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Renew my bus pass",
+      "datetime": "2026-12-05T08:30:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC11",
+   "command": "kal subah 8 baje gym yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Gym",
+      "datetime": "2026-12-04T08:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 1,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC12",
+   "command": "aaj raat 10 baje mummy ko call karna yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Aaj mummy ko call karna",
+      "datetime": "2026-12-03T22:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC13",
+   "command": "kal shaam 5 baje meeting yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Meeting",
+      "datetime": "2026-12-04T17:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC14",
+   "command": "doodh aur ande groceries mein add karo",
+   "language": "hinglish",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [],
+   "reply": "I couldn't turn that into an action. Try something like 'add milk to groceries'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC15",
+   "command": "kal subah 7 baje uthne ka reminder lagao",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Uthne ka reminder lagao",
+      "datetime": "2026-12-04T07:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC16",
+   "command": "2 ghante baad dawai lena yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "2 ghante baad dawai lena",
+      "datetime": "2026-12-03T15:05:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": false
+  },
+  {
+   "id": "TC17",
+   "command": "Monday ko project submit karna hai, urgent hai",
+   "language": "hinglish",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Ko project submit karna hai, urgent hai",
+      "priority": "high",
+      "due": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 1,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC18",
+   "command": "Riya ko WhatsApp karo ki main late hoon",
+   "language": "hinglish",
+   "category": "message",
+   "expected_tools": [
+    "send_message"
+   ],
+   "actual": [],
+   "reply": "I couldn't turn that into an action. Try something like 'add milk to groceries'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC19",
+   "command": "10 minute ka timer lagao",
+   "language": "hinglish",
+   "category": "timer",
+   "expected_tools": [
+    "set_timer"
+   ],
+   "actual": [],
+   "reply": "I couldn't turn that into an action. Try something like 'add milk to groceries'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC20",
+   "command": "shaam 6 baje bread lena yaad dilana",
+   "language": "hinglish",
+   "category": "reminder",
+   "expected_tools": [
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Bread lena",
+      "datetime": "2026-12-03T18:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC21",
+   "command": "I need to finish the report by Thursday, it's urgent",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Finish the report",
+      "priority": "high",
+      "due": "2026-12-10T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC22",
+   "command": "Add a task to clean my room",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "clean my room",
+      "items": [
+       "task"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC23",
+   "command": "I have to book train tickets for the trip",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Book train tickets for the trip",
+      "priority": "medium"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC24",
+   "command": "Add an important task: prepare slides for the presentation",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Add an important task: prepare slides for the presentation",
+      "priority": "high"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC25",
+   "command": "Finish the lab record by Saturday",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Finish the lab record",
+      "priority": "medium",
+      "due": "2026-12-05T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC26",
+   "command": "Task: pay the electricity bill by Monday, it's ASAP",
+   "language": "en",
+   "category": "task",
+   "expected_tools": [
+    "add_task"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": ": pay the electricity bill , it's ASAP",
+      "priority": "high",
+      "due": "2026-12-07T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC27",
+   "command": "Add eggs, bread and butter to my grocery list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "eggs",
+       "bread",
+       "butter"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC28",
+   "command": "Add milk to groceries",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC29",
+   "command": "Pack charger, passport and headphones for the trip",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "charger",
+       "passport",
+       "headphones"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 1,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC30",
+   "command": "Put tomatoes and onions on the shopping list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "shopping",
+      "items": [
+       "tomatoes",
+       "onions"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC31",
+   "command": "Add sunscreen to my packing list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "sunscreen"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC32",
+   "command": "Add Dune and Atomic Habits to my reading list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "reading",
+      "items": [
+       "dune",
+       "atomic habits"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC33",
+   "command": "Buy rice and dal",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "rice",
+       "dal"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC34",
+   "command": "Add a birthday card to the gift list",
+   "language": "en",
+   "category": "list",
+   "expected_tools": [
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "gift",
+      "items": [
+       "birthday card"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC35",
+   "command": "Email my landlord that the rent is coming",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "landlord",
+      "subject": "Rent payment",
+      "body": "Hi Landlord,\n\nJust a heads-up that this month's rent is on its way and will be paid by Friday.\n\nThanks,\n– Ankit"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC36",
+   "command": "Email my professor that I'll miss class Monday because I'm sick",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "professor",
+      "subject": "I'll miss class Monday because I'm sick",
+      "body": "Hi Professor,\n\nI wanted to let you know that I'll miss class Monday because I'm sick.\n\nThanks,\n– Ankit"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC37",
+   "command": "Write an email to HR asking for a leave on Friday",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "hr",
+      "subject": "Quick update",
+      "body": "Hi Hr,\n\nI wanted to get in touch with you.\n\nThanks,\n– Ankit"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": false
+  },
+  {
+   "id": "TC38",
+   "command": "Mail my manager that I'll be 15 minutes late today",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "manager",
+      "subject": "I'll be 15 minutes late today",
+      "body": "Hi Manager,\n\nI wanted to let you know that I'll be 15 minutes late today.\n\nThanks,\n– Ankit"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC39",
+   "command": "Send an email to rahul@example.com saying the meeting is moved to 4pm",
+   "language": "en",
+   "category": "email",
+   "expected_tools": [
+    "draft_email"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Send an email to rahul@example, com saying the meeting is moved to",
+      "datetime": "2026-12-03T16:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC40",
+   "command": "Meeting with Riya tomorrow 4pm at Starbucks",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Meeting with Riya",
+      "start": "2026-12-04T16:00:00+05:30",
+      "end": "2026-12-04T17:00:00+05:30",
+      "location": "Starbucks"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC41",
+   "command": "Schedule a dentist appointment on Saturday at 11am",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Schedule a dentist appointment",
+      "start": "2026-12-05T11:00:00+05:30",
+      "end": "2026-12-05T12:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC42",
+   "command": "Lunch with Aman on Monday at 1pm",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Lunch with Aman",
+      "start": "2026-12-07T13:00:00+05:30",
+      "end": "2026-12-07T14:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC43",
+   "command": "Book a team call Friday 3pm to 4pm",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Book a team call to 4pm",
+      "start": "2026-12-04T15:00:00+05:30",
+      "end": "2026-12-04T16:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC44",
+   "command": "Add project review to my calendar on Tuesday at 10am in Room 204",
+   "language": "en",
+   "category": "calendar",
+   "expected_tools": [
+    "add_calendar_event"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "calendar on tuesday at 10am in room 204",
+      "items": [
+       "project review"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC45",
+   "command": "WhatsApp Riya that I am running late",
+   "language": "en",
+   "category": "message",
+   "expected_tools": [
+    "send_message"
+   ],
+   "actual": [
+    {
+     "tool": "send_message",
+     "args": {
+      "channel": "whatsapp",
+      "to": "Riya",
+      "text": "I am running late"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC46",
+   "command": "Text dad that I reached home",
+   "language": "en",
+   "category": "message",
+   "expected_tools": [
+    "send_message"
+   ],
+   "actual": [
+    {
+     "tool": "send_message",
+     "args": {
+      "channel": "sms",
+      "to": "Dad",
+      "text": "I reached home"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC47",
+   "command": "Set a timer for 10 minutes for pasta",
+   "language": "en",
+   "category": "timer",
+   "expected_tools": [
+    "set_timer"
+   ],
+   "actual": [
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 10,
+      "label": "pasta"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 1,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC48",
+   "command": "Start a 25 minute timer",
+   "language": "en",
+   "category": "timer",
+   "expected_tools": [
+    "set_timer"
+   ],
+   "actual": [],
+   "reply": "I couldn't turn that into an action. Try something like 'add milk to groceries'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC49",
+   "command": "Directions to the nearest pharmacy",
+   "language": "en",
+   "category": "maps",
+   "expected_tools": [
+    "open_maps"
+   ],
+   "actual": [
+    {
+     "tool": "open_maps",
+     "args": {
+      "query": "the nearest pharmacy"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC50",
+   "command": "Navigate to Connaught Place",
+   "language": "en",
+   "category": "maps",
+   "expected_tools": [
+    "open_maps"
+   ],
+   "actual": [
+    {
+     "tool": "open_maps",
+     "args": {
+      "query": "connaught place"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC51",
+   "command": "Remind me to pay rent Friday at 10am, email my landlord that it's coming, and add milk and eggs to groceries.",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "create_reminder",
+    "draft_email",
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Pay rent",
+      "datetime": "2026-12-04T10:00:00+05:30"
+     }
+    },
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "landlord",
+      "subject": "Rent payment",
+      "body": "Hi Landlord,\n\nJust a heads-up that this month's rent is on its way and will be paid by Friday.\n\nThanks,\n– Ankit"
+     }
+    },
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "milk",
+       "eggs"
+      ]
+     }
+    }
+   ],
+   "reply": "Got it, 3 things.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC52",
+   "command": "Add bread to groceries and remind me to call mom tonight",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "add_to_list",
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "groceries",
+      "items": [
+       "bread"
+      ]
+     }
+    },
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Call mom",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 2 things.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC53",
+   "command": "Meeting with the team tomorrow at 10am and remind me to prepare notes tonight",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "add_calendar_event",
+    "create_reminder"
+   ],
+   "actual": [
+    {
+     "tool": "add_calendar_event",
+     "args": {
+      "title": "Meeting with the team",
+      "start": "2026-12-04T10:00:00+05:30",
+      "end": "2026-12-04T11:00:00+05:30"
+     }
+    },
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Prepare notes",
+      "datetime": "2026-12-03T21:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 2 things.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC54",
+   "command": "Pack my laptop and charger, and set a timer for 5 minutes",
+   "language": "en",
+   "category": "multi",
+   "expected_tools": [
+    "add_to_list",
+    "set_timer"
+   ],
+   "actual": [
+    {
+     "tool": "add_to_list",
+     "args": {
+      "list_name": "packing",
+      "items": [
+       "my laptop",
+       "charger"
+      ]
+     }
+    },
+    {
+     "tool": "set_timer",
+     "args": {
+      "minutes": 5
+     }
+    }
+   ],
+   "reply": "Got it, 2 things.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC55",
+   "command": "kal subah 9 baje doctor appointment calendar mein daalo aur doodh groceries mein add karo",
+   "language": "hinglish",
+   "category": "multi",
+   "expected_tools": [
+    "add_calendar_event",
+    "add_to_list"
+   ],
+   "actual": [
+    {
+     "tool": "create_reminder",
+     "args": {
+      "text": "Doctor appointment calendar mein daalo aur doodh groceries mein add karo",
+      "datetime": "2026-12-04T09:00:00+05:30"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC56",
+   "command": "make it 9am",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "reminder",
+      "item_id": 3,
+      "changes": {
+       "datetime": "2026-12-04T09:00:00+05:30"
+      }
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC57",
+   "command": "move that to Saturday",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "event",
+      "item_id": 5,
+      "changes": {
+       "start": "2026-12-05T16:00:00+05:30"
+      }
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC58",
+   "command": "actually make the rent reminder 7pm",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "update_item",
+     "args": {
+      "item_type": "task",
+      "item_id": 4,
+      "changes": {
+       "due": "2026-12-10T19:00:00+05:30"
+      }
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": false
+  },
+  {
+   "id": "TC59",
+   "command": "change the report task to high priority",
+   "language": "en",
+   "category": "follow-up",
+   "expected_tools": [
+    "update_item"
+   ],
+   "actual": [
+    {
+     "tool": "add_task",
+     "args": {
+      "title": "Change the report task to high priority",
+      "priority": "medium"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC60",
+   "command": "Remind me",
+   "language": "en",
+   "category": "clarify",
+   "expected_tools": [
+    "ask_user"
+   ],
+   "actual": [],
+   "reply": "I couldn't turn that into an action. Try something like 'add milk to groceries'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC61",
+   "command": "Email someone",
+   "language": "en",
+   "category": "clarify",
+   "expected_tools": [
+    "ask_user"
+   ],
+   "actual": [
+    {
+     "tool": "draft_email",
+     "args": {
+      "to": "someone",
+      "subject": "Quick update",
+      "body": "Hi Someone,\n\nI wanted to get in touch with you.\n\nThanks,\n– Ankit"
+     }
+    }
+   ],
+   "reply": "Got it, 1 thing.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": false,
+   "pass": false
+  },
+  {
+   "id": "TC62",
+   "command": "how are you",
+   "language": "en",
+   "category": "chit-chat",
+   "expected_tools": [],
+   "actual": [],
+   "reply": "Hey! I'm doing great. Tell me something to do, like 'remind me to drink water in 2 minutes'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  },
+  {
+   "id": "TC63",
+   "command": "thanks!",
+   "language": "en",
+   "category": "chit-chat",
+   "expected_tools": [],
+   "actual": [],
+   "reply": "Hey! I'm doing great. Tell me something to do, like 'remind me to drink water in 2 minutes'.",
+   "provider": "mock",
+   "ms": 0,
+   "intent": true,
+   "pass": true
+  }
+ ]
+}

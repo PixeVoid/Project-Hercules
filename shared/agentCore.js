@@ -51,7 +51,10 @@ function weekday(now, timezone) {
   }
 }
 
-async function postJSON(url, headers, body, timeoutMs = 25000) {
+const cooldown = new Map(); // model -> time until which it is skipped after a failure
+let TIMEOUT_MS = 5000; // per-model; set from LLM_TIMEOUT_MS in plan()
+
+async function postJSON(url, headers, body, timeoutMs = TIMEOUT_MS) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -182,19 +185,27 @@ export async function plan(body, env = process.env) {
 
   // Try the primary model, then fall back through LLM_FALLBACK_MODELS when a model is overloaded (503/429).
   const chain = [args.model, ...(env.LLM_FALLBACK_MODELS || DEFAULT_FALLBACKS[provider] || '').split(',').map((x) => x.trim()).filter((x) => x && x !== args.model)];
+  TIMEOUT_MS = Number(env.LLM_TIMEOUT_MS) || 5000;
   let out;
   let lastErr;
-  for (const model of chain) {
+  const live = chain.filter((m) => (cooldown.get(m) || 0) < Date.now());
+  for (const model of live.length ? live : chain) {
     try {
       out = await providers[provider]({ ...args, model });
       args.model = model;
       break;
     } catch (e) {
       lastErr = e;
-      if (e.status && e.status < 500 && e.status !== 429) throw e;
+      cooldown.set(model, Date.now() + 60000);
+      console.warn(`[agent] ${model} failed: ${e.name === 'AbortError' ? 'timeout' : e.message.slice(0, 80)}`);
     }
   }
-  if (!out) throw lastErr;
+  if (!out) {
+    // Every model failed or timed out: still give the user a plan from the on-device planner.
+    console.warn('[agent] all models failed, using offline planner:', lastErr?.message);
+    if (mode === 'brief') return { reply: mockBrief(body.day), actions: [{ tool: 'summarize_day', args: { summary: mockBrief(body.day) } }], provider: 'mock', mock: true, fallback: true };
+    return { ...mockPlan(text, { now, recent, userName }), provider: 'mock', fallback: true };
+  }
 
   const actions = out.calls.map(validateAction).filter(Boolean);
   const ask = actions.find((a) => a.tool === 'ask_user');

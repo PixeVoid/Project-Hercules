@@ -21,7 +21,7 @@ function nameUpdates(actions, recent) {
 
 async function call(body) {
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 30000);
+  const t = setTimeout(() => ctrl.abort(), 20000);
   try {
     const r = await fetch('/api/agent', {
       method: 'POST',
