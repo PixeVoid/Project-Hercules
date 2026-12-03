@@ -12,7 +12,8 @@ const dark = pref ? pref === 'dark' : matchMedia('(prefers-color-scheme: dark)')
 document.documentElement.classList.toggle('dark', dark);
 
 // SVG-filter refraction in backdrop-filter only works in Chromium; everyone else keeps the frosted blur.
-if (navigator.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand))) document.documentElement.classList.add('lg-refract');
+// Live refraction (SVG displacement) is GPU-heavy: desktop Chromium with a mouse only. Phones and tablets get light CSS glass.
+if (navigator.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand)) && matchMedia('(min-width: 1024px) and (pointer: fine)').matches) document.documentElement.classList.add('lg-refract');
 
 registerSW({ immediate: true });
 

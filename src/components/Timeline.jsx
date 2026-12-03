@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatDistanceToNow } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -14,7 +15,7 @@ const STATUS = {
   undone: 'bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-ink-400',
 };
 
-export default function Timeline() {
+function Timeline() {
   const data = useLiveQuery(async () => {
     const runs = await db.runs.orderBy('id').reverse().limit(40).toArray();
     const rows = await db.timeline.where('runId').anyOf(runs.map((r) => r.id)).toArray();
@@ -34,7 +35,7 @@ export default function Timeline() {
   return (
     <div className="grid grid-cols-1 items-start gap-3 pb-4 lg:grid-cols-2">
       {data.map((run) => (
-        <motion.section key={run.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-4">
+        <motion.section key={run.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-4">
           <header className="flex items-baseline justify-between gap-3">
             <p className="line-clamp-2 text-[15px] font-semibold">“{run.transcript}”</p>
             <span className="shrink-0 text-xs text-ink-400">{formatDistanceToNow(run.createdAt, { addSuffix: true })}</span>
@@ -71,3 +72,5 @@ export default function Timeline() {
     </div>
   );
 }
+
+export default memo(Timeline);

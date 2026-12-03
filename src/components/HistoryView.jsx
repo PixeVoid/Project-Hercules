@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatDistanceToNow } from 'date-fns';
 import { Trash2, ChevronRight } from 'lucide-react';
 import { ChatIcon as MessagesSquare, ComposeIcon as SquarePen } from './Icons.jsx';
 import { db } from '../db.js';
 
-export default function HistoryView({ currentId, onOpen, onNew }) {
+function HistoryView({ currentId, onOpen, onNew }) {
   const chats = useLiveQuery(() => db.chats.orderBy('updatedAt').reverse().toArray());
   const [confirm, setConfirm] = useState(null);
   if (!chats) return null;
@@ -66,3 +66,5 @@ export default function HistoryView({ currentId, onOpen, onNew }) {
     </div>
   );
 }
+
+export default memo(HistoryView);

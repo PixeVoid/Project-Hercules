@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { format, isToday, endOfDay, startOfDay } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -80,7 +80,7 @@ function Row({ icon: I, tint = 'orange', title, sub, right, faded }) {
 
 const del = 'grid size-8 place-items-center rounded-full text-ink-300 hover:bg-ink-100 hover:text-red-500 dark:hover:bg-white/10';
 
-export default function Dashboard({ children }) {
+function Dashboard({ children }) {
   const [brief, setBrief] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -281,3 +281,5 @@ function SectionTitle({ title, count }) {
     </div>
   );
 }
+
+export default memo(Dashboard);

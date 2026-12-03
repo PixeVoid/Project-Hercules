@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { askAgent } from './agent.js';
 import { runPlan, openLink } from './executor.js';
@@ -11,8 +11,7 @@ import { useLiquidGlass } from './liquidGlass.js';
 import { db } from './db.js';
 import { describe, TINT } from './toolMeta.js';
 import HistoryView from './components/HistoryView.jsx';
-import PlanCard from './components/PlanCard.jsx';
-import ResultCard from './components/ResultCard.jsx';
+import Conversation from './components/Conversation.jsx';
 import EmptyState from './components/EmptyState.jsx';
 import Timeline from './components/Timeline.jsx';
 import ListsView from './components/ListsView.jsx';
@@ -292,7 +291,23 @@ export default function App() {
     { id: 'settings', icon: Settings, label: 'Settings' },
   ];
 
-  const lastIdx = messages.length - 1;
+  // Stable callbacks and elements so memoized children skip re-rendering while typing / listening.
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  const stableSubmit = useCallback((t) => submitRef.current(t), []);
+  const approveRef = useRef(approve);
+  approveRef.current = approve;
+  const onApprove = useCallback(() => approveRef.current(), []);
+  const cancelRef = useRef(cancel);
+  cancelRef.current = cancel;
+  const onCancel = useCallback(() => cancelRef.current(), []);
+  const onChangeActions = useCallback((actions) => setTurn((t) => ({ ...t, actions })), []);
+  const onDone = useCallback(() => {
+    setResult(null);
+    setTurn(null);
+    setPhase('idle');
+  }, []);
+  const emptyHint = useMemo(() => <EmptyState onPick={stableSubmit} />, [stableSubmit]);
 
   return (
     <div id="lg-root" ref={rootRef} className="relative h-full w-full overflow-hidden">
@@ -352,84 +367,10 @@ export default function App() {
                 </div>
               )}
               {hasChat && (
-                <div className="mx-auto grid w-full grid-cols-1 gap-3 lg:max-w-2xl">
-                  {chat?.title && (
-                    <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-ink-400">
-                      <MessagesSquare className="size-3.5" /> Saved to Chats
-                    </p>
-                  )}
-                  {messages.map((m, i) => {
-                    const live = i === lastIdx;
-                    if (m.role === 'user')
-                      return (
-                        <div key={i} className="ml-10 justify-self-end rounded-[22px] rounded-br-md bg-ink-800 px-4 py-3 text-[15px] text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,.5)]">
-                          {m.text}
-                        </div>
-                      );
-                    if (m.role === 'assistant') {
-                      const hideActions = (live && (phase === 'plan' || phase === 'running')) || (i === lastIdx - 1 && phase === 'result');
-                      return (
-                        <div key={i} className="mr-10 grid justify-self-start gap-2">
-                          {m.text && (
-                            <div className={`flex items-start gap-2 rounded-[22px] rounded-bl-md px-4 py-3 text-[15px] ${m.question ? 'bg-brand-100 text-brand-700' : 'card'}`}>
-                              {m.question && <HelpCircle className="mt-0.5 size-4 shrink-0" />}
-                              {m.text}
-                            </div>
-                          )}
-                          {!hideActions && m.actions?.length > 0 && <ActionChips actions={m.actions} />}
-                        </div>
-                      );
-                    }
-                    // result
-                    if (live && phase === 'result') return null;
-                    return (
-                      <div key={i} className="mr-10 justify-self-start">
-                        <p className="mb-1 px-1 text-xs font-semibold text-ink-500">
-                          {m.outcomes.filter((o) => o.ok).length}/{m.outcomes.length} done
-                        </p>
-                        <ActionChips actions={m.actions} outcomes={m.outcomes} />
-                      </div>
-                    );
-                  })}
-                  {thinking && (
-                    <div className="card relative overflow-hidden p-5">
-                      <p className="text-sm font-semibold text-ink-500">Thinking…</p>
-                      <div className="mt-3 grid gap-3">
-                        {[0, 1, 2].map((i) => (
-                          <div key={i} className="flex items-center gap-3">
-                            <div className="size-11 rounded-2xl bg-ink-100/70 dark:bg-white/5" />
-                            <div className="grid flex-1 gap-1.5">
-                              <div className="h-3 w-2/3 rounded-full bg-ink-100/70 dark:bg-white/5" />
-                              <div className="h-2.5 w-1/3 rounded-full bg-ink-100/70 dark:bg-white/5" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="shimmer absolute inset-0" />
-                    </div>
-                  )}
-                  <AnimatePresence mode="wait">
-                    {(phase === 'plan' || phase === 'running') && turn && (
-                      <PlanCard key="plan" transcript={turn.transcript} reply={null} actions={turn.actions} fallback={turn.fallback} busy={phase === 'running'} onChange={(actions) => setTurn((t) => ({ ...t, actions }))} onApprove={approve} onCancel={cancel} />
-                    )}
-                    {phase === 'result' && result && (
-                      <ResultCard
-                        key="result"
-                        {...result}
-                        onDone={() => {
-                          setResult(null);
-                          setTurn(null);
-                          setPhase('idle');
-                        }}
-                      />
-                    )}
-                  </AnimatePresence>
-                </div>
+                <Conversation hasTitle={!!chat?.title} messages={messages} phase={phase} thinking={thinking} turn={turn} result={result} onChangeActions={onChangeActions} onApprove={onApprove} onCancel={onCancel} onDone={onDone} />
               )}
               {!hasChat && (
-                <Dashboard>
-                  <EmptyState onPick={submit} />
-                </Dashboard>
+                <Dashboard>{emptyHint}</Dashboard>
               )}
             </div>
           </div>
@@ -474,7 +415,7 @@ export default function App() {
               submit();
             }}
             ref={barRef}
-            className="lg-glass glass lg-bar absolute bottom-[88px] flex items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:bottom-6"
+            className="lg-glass lg-blur glass lg-bar absolute bottom-[88px] flex items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:bottom-6"
           >
             {pendingSend ? (
               <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
@@ -526,7 +467,7 @@ export default function App() {
           </form>
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
-      <nav ref={navRef} className="lg-glass glass-clear lg-nav absolute bottom-2 rounded-[30px] px-2 py-2 lg:inset-y-0 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-4">
+      <nav ref={navRef} className="lg-glass lg-blur glass-clear lg-nav absolute bottom-2 rounded-[30px] px-2 py-2 lg:inset-y-0 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-4">
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {
             const active = n.id === tab || (n.id === 'settings' && showSettings);
@@ -540,7 +481,7 @@ export default function App() {
                 className={`relative flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-2 text-[10px] font-semibold transition-colors lg:w-full lg:py-3 ${active ? 'text-ink-900' : 'text-ink-600 hover:text-ink-900 dark:text-ink-200 dark:hover:text-white'}`}
               >
                 {active && (
-                  <motion.span layoutId="navpill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[22px] bg-white/65 shadow-[0_8px_20px_-8px_rgba(60,40,20,.4),inset_0_1.5px_0_#fff,inset_0_-1px_1px_rgba(120,90,60,.15)] ring-1 ring-white/80" />
+                  <motion.span layoutId="navpill" transition={{ duration: 0.18, ease: 'easeOut' }} className="absolute inset-0 rounded-[22px] bg-white/65 shadow-[0_8px_20px_-8px_rgba(60,40,20,.4),inset_0_1.5px_0_#fff,inset_0_-1px_1px_rgba(120,90,60,.15)] ring-1 ring-white/80" />
                 )}
                 <n.icon className="relative size-[22px]" strokeWidth={active ? 2.4 : 2} />
                 <span className="relative">{n.label}</span>
@@ -577,28 +518,5 @@ export default function App() {
 
       <AnimatePresence>{showSettings && <SettingsSheet settings={settings} setSettings={setSettings} onClose={() => setShowSettings(false)} notify={notify} />}</AnimatePresence>
     </div>
-  );
-}
-
-/** Compact list of actions inside a chat bubble. */
-function ActionChips({ actions, outcomes }) {
-  return (
-    <ul className="card grid gap-0.5 p-2">
-      {actions.map((a, i) => {
-        const d = describe(a);
-        const o = outcomes?.[i];
-        return (
-          <li key={i} className="flex items-center gap-2.5 rounded-xl px-1.5 py-1">
-            <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${TINT[d.tint] || TINT.sand}`}>
-              <d.icon className="size-4" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className={`truncate text-sm font-semibold ${o && !o.ok ? 'text-red-600' : ''}`}>{d.title}</p>
-              <p className="truncate text-xs text-ink-500">{o && !o.ok ? o.error : d.detail}</p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
   );
 }

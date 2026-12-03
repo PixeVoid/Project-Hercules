@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check as CheckIcon, X, Plus } from 'lucide-react';
@@ -34,7 +34,7 @@ function ListCard({ name, items }) {
     setDraft('');
   };
   return (
-    <motion.section layout className="card p-4">
+    <motion.section className="card p-4">
       <header className="mb-2 flex items-center gap-2">
         {(() => {
           const I = listIcon(name);
@@ -57,7 +57,6 @@ function ListCard({ name, items }) {
           {items.map((it) => (
             <motion.li
               key={it.id}
-              layout
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -110,7 +109,7 @@ function NewList() {
   );
 }
 
-export default function ListsView() {
+function ListsView() {
   const rows = useLiveQuery(() => db.lists.orderBy('createdAt').toArray());
   if (!rows) return null;
   const lists = {};
@@ -134,3 +133,5 @@ export default function ListsView() {
     </div>
   );
 }
+
+export default memo(ListsView);

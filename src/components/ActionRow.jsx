@@ -68,7 +68,6 @@ export default function ActionRow({ action, index, onRemove, onChange, status, e
 
   return (
     <motion.li
-      layout
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -40, height: 0, marginTop: 0 }}
