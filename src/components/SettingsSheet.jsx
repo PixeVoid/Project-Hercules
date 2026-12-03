@@ -28,14 +28,14 @@ export default function SettingsSheet({ settings, setSettings, onClose, notify }
   const [confirmReset, setConfirmReset] = useState(false);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
   return (
-    <motion.div className="fixed inset-0 z-40 flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+    <motion.div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-        className="safe-bottom relative w-full max-w-md rounded-t-[2rem] bg-white px-5 pt-3 dark:bg-ink-900"
+        className="safe-bottom relative w-full max-w-md rounded-t-[2rem] bg-white px-5 pt-3 md:rounded-[2rem] dark:bg-ink-900"
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-200 dark:bg-white/15" />
         <h2 className="text-xl font-bold">Settings</h2>

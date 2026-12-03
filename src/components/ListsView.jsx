@@ -93,7 +93,7 @@ export default function ListsView() {
   for (const r of rows) (lists[r.listName] ||= []).push(r);
   const names = Object.keys(lists).sort((a, b) => (a === 'groceries' ? -1 : b === 'groceries' ? 1 : a.localeCompare(b)));
   return (
-    <div className="grid grid-cols-1 gap-3 pb-4">
+    <div className="grid grid-cols-1 items-start gap-3 pb-4 lg:grid-cols-2">
       {!names.length && (
         <div className="grid justify-items-center gap-2 pt-20 text-center text-ink-400">
           <span className="grid size-16 place-items-center rounded-3xl bg-white/80 text-brand-600 shadow-sm">

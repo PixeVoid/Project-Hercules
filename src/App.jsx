@@ -160,6 +160,18 @@ export default function App() {
     setTurn(null);
   };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
+        e.preventDefault();
+        setTab('home');
+        inputRef.current?.focus();
+      }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';
   const hasTurn = !!turn;
@@ -186,9 +198,10 @@ export default function App() {
   };
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col">
+    <div className="mx-auto flex h-full max-w-md flex-col md:max-w-2xl lg:max-w-none lg:flex-row">
+     <div className="flex min-h-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl">
       {/* Header */}
-      <header className="safe-top flex items-center justify-between px-5 pb-3">
+      <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
         <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
           {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
         </button>
@@ -205,7 +218,7 @@ export default function App() {
       <AnimatePresence>
         {!online && (
           <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
-            <p className="mx-5 mb-2 flex items-center gap-2 rounded-2xl bg-brand-100 px-3.5 py-2.5 text-xs font-medium text-brand-700">
+            <p className="mx-5 mb-2 flex items-center lg:mx-10 gap-2 rounded-2xl bg-brand-100 px-3.5 py-2.5 text-xs font-medium text-brand-700">
               <WifiOff className="size-4 shrink-0" /> Offline. Can’t reach the AI agent, so I’ll plan on-device. Lists, tasks and reminders still work.
             </p>
           </motion.div>
@@ -213,7 +226,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Main */}
-      <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-6">
+      <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-6 lg:px-10">
         {tab === 'home' && (
           <div className="grid grid-cols-1 gap-4">
             {!hasTurn && (
@@ -223,7 +236,7 @@ export default function App() {
               </div>
             )}
             {hasTurn && (
-              <div className="grid grid-cols-1 gap-3">
+              <div className="mx-auto grid w-full grid-cols-1 gap-3 lg:max-w-2xl">
                 <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-10 justify-self-end rounded-[22px] rounded-br-md bg-ink-800 px-4 py-3 text-[15px] text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,.5)]">
                   {turn.transcript}
                 </motion.div>
@@ -285,13 +298,13 @@ export default function App() {
       </main>
 
       {/* Composer pill */}
-      <div className="px-5 pb-3">
+      <div className="px-5 pb-3 lg:px-10 lg:pb-6">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             submit();
           }}
-          className="flex items-center gap-2 rounded-full bg-white/90 py-1.5 pr-1.5 pl-5 shadow-[0_10px_26px_-12px_rgba(90,60,30,.35)] ring-1 ring-white dark:bg-ink-900 dark:ring-white/5"
+          className="mx-auto flex w-full items-center gap-2 rounded-full bg-white/90 py-1.5 lg:max-w-2xl pr-1.5 pl-5 shadow-[0_10px_26px_-12px_rgba(90,60,30,.35)] ring-1 ring-white dark:bg-ink-900 dark:ring-white/5"
         >
           {pendingSend ? (
             <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
@@ -305,7 +318,7 @@ export default function App() {
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={listening ? 'Listening…' : clarify ? 'Type your answer…' : 'Type or tap the mic…'}
+              placeholder={listening ? 'Listening…' : clarify ? 'Type your answer…' : 'Type or tap the mic…  (press / to type)'}
               className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-ink-400"
             />
           )}
@@ -315,19 +328,21 @@ export default function App() {
         </form>
       </div>
 
-      {/* Bottom nav with raised mic */}
-      <nav className="safe-bottom relative rounded-t-[32px] bg-ink-800 px-5 pt-3 pb-2 shadow-[0_-10px_30px_-12px_rgba(0,0,0,.45)] dark:bg-ink-900">
-        <div className="grid grid-cols-5 items-center justify-items-center">
+     </div>
+      {/* Bottom nav with raised mic / desktop sidebar */}
+      <nav className="safe-bottom relative rounded-t-[32px] bg-ink-800 px-5 pt-3 pb-2 shadow-[0_-10px_30px_-12px_rgba(0,0,0,.45)] lg:order-first lg:flex lg:w-24 lg:flex-col lg:justify-center lg:rounded-t-none lg:rounded-r-[36px] lg:px-0 lg:py-8 lg:shadow-[10px_0_30px_-14px_rgba(0,0,0,.45)] dark:bg-ink-900">
+        <img src="/favicon.svg" alt="" className="mx-auto mb-8 hidden size-11 rounded-2xl lg:block" />
+        <div className="grid grid-cols-5 items-center justify-items-center lg:flex lg:flex-col lg:gap-5">
           <NavBtn id="home" icon={Home} label="Home" />
           <NavBtn id="lists" icon={ListChecks} label="Lists" />
-          <div className="relative -mt-9 grid place-items-center">
+          <div className="relative -mt-9 grid place-items-center lg:mt-0">
             {listening && (
               <>
                 <motion.span className="absolute size-16 rounded-3xl bg-brand-400/40" animate={{ scale: [1, 1.5], opacity: [0.6, 0] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut' }} />
                 <motion.span className="absolute size-16 rounded-3xl bg-brand-400/30" animate={{ scale: [1, 1.8], opacity: [0.5, 0] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut', delay: 0.4 }} />
               </>
             )}
-            <motion.button type="button" aria-label={listening ? 'Stop listening' : 'Speak a command'} onClick={onMic} whileTap={{ scale: 0.92 }} className="relative grid size-16 place-items-center rounded-3xl bg-brand-400 text-ink-900 shadow-[0_12px_26px_-6px_rgba(246,146,90,.75)] ring-[6px] ring-ink-50 dark:ring-ink-950">
+            <motion.button type="button" aria-label={listening ? 'Stop listening' : 'Speak a command'} onClick={onMic} whileTap={{ scale: 0.92 }} className="relative grid size-16 place-items-center rounded-3xl bg-brand-400 text-ink-900 shadow-[0_12px_26px_-6px_rgba(246,146,90,.75)] ring-[6px] ring-ink-50 lg:ring-0 dark:ring-ink-950">
               {thinking ? (
                 <motion.span className="size-6 rounded-full border-[3px] border-ink-900/25 border-t-ink-900" animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} />
               ) : listening ? (

@@ -31,7 +31,7 @@ export default function Timeline() {
       </div>
     );
   return (
-    <div className="grid grid-cols-1 gap-3 pb-4">
+    <div className="grid grid-cols-1 items-start gap-3 pb-4 lg:grid-cols-2">
       {data.map((run) => (
         <motion.section key={run.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-4">
           <header className="flex items-baseline justify-between gap-3">

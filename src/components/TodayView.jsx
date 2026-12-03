@@ -35,7 +35,7 @@ function ProgressArc({ done, total, children }) {
   const filled = total ? Math.round((done / total) * N) : 0;
   const R = 104;
   return (
-    <div className="relative mx-auto w-full max-w-[300px]">
+    <div className="relative mx-auto w-full max-w-[300px] lg:max-w-[380px]">
       <svg viewBox="0 0 300 175" className="w-full overflow-visible" role="img" aria-label={`${done} of ${total} done`}>
         {Array.from({ length: N }, (_, i) => {
           const a = 180 + (i + 0.5) * (180 / N);
@@ -124,7 +124,7 @@ export default function Dashboard({ children }) {
   const laterE = events.filter((e) => Date.parse(e.start) > eod);
 
   return (
-    <div className="grid grid-cols-1 gap-4 pb-4">
+    <div className="grid grid-cols-1 gap-4 pb-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-x-10"><div className="grid grid-cols-1 gap-4 lg:sticky lg:top-0">
       <ProgressArc done={done} total={total}>
         <Sun className="size-4 text-brand-600" />
         <p className="mt-1 text-xs font-medium text-ink-500">{format(new Date(), 'd MMM')}</p>
@@ -190,6 +190,8 @@ export default function Dashboard({ children }) {
         </section>
       )}
 
+      </div>
+      <div className="grid grid-cols-1 gap-4">
       <SectionTitle title="Today" count={todayR.length + todayE.length} />
       <div className="grid grid-cols-1 gap-2.5">
         {!todayR.length && !todayE.length && <p className="card px-4 py-4 text-sm text-ink-500">Nothing scheduled. Tap the mic and say something.</p>}
@@ -265,6 +267,7 @@ export default function Dashboard({ children }) {
           </section>
         </>
       )}
+      </div>
     </div>
   );
 }
