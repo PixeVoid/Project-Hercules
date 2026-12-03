@@ -76,13 +76,36 @@ function ListCard({ name, items }) {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Add item"
-          className="flex-1 rounded-full bg-ink-50 px-4 py-2 text-sm ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:ring-white/10"
+          className="flex-1 rounded-full bg-white/70 px-4 py-2 text-sm ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:ring-white/10"
         />
         <button className="icon-btn !size-10 !rounded-full" aria-label="Add item" disabled={!draft.trim()}>
           <Plus className="size-5" />
         </button>
       </form>
     </motion.section>
+  );
+}
+
+function NewList() {
+  const [name, setName] = useState('');
+  const [first, setFirst] = useState('');
+  const add = async (e) => {
+    e.preventDefault();
+    const n = name.trim().toLowerCase();
+    if (!n || !first.trim()) return;
+    await db.lists.add({ listName: n, item: first.trim(), done: 0, createdAt: Date.now() });
+    setName('');
+    setFirst('');
+  };
+  const cls = 'min-w-[9rem] flex-1 rounded-full bg-white/70 px-4 py-2 text-sm ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:ring-white/10';
+  return (
+    <form onSubmit={add} className="card flex flex-wrap items-center gap-2 p-3 lg:col-span-2">
+      <input className={cls} value={name} onChange={(e) => setName(e.target.value)} placeholder="New list name" aria-label="New list name" />
+      <input className={cls} value={first} onChange={(e) => setFirst(e.target.value)} placeholder="First item" aria-label="First item" />
+      <button className="btn-primary px-4 py-2" disabled={!name.trim() || !first.trim()}>
+        <Plus className="size-4" /> Create
+      </button>
+    </form>
   );
 }
 
@@ -103,6 +126,7 @@ export default function ListsView() {
           <p className="text-sm">Try “add milk and eggs to groceries”.</p>
         </div>
       )}
+      <NewList />
       {names.map((n) => (
         <ListCard key={n} name={n} items={lists[n]} />
       ))}

@@ -4,7 +4,11 @@ import { askAgent } from './agent.js';
 import { runPlan, openLink } from './executor.js';
 import { useSpeech } from './hooks/useSpeech.js';
 import { useReminders, ensureNotificationPermission } from './hooks/useReminders.js';
-import { Home, ListChecks, Mic, Square, History, Settings, Moon, Sun, ArrowUp, WifiOff, HelpCircle, Bell } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Home, ListChecks, Mic, Square, Activity, MessagesSquare, Settings, Moon, Sun, ArrowUp, WifiOff, HelpCircle, SquarePen, X, Bell } from 'lucide-react';
+import { db } from './db.js';
+import { describe, TINT } from './toolMeta.js';
+import HistoryView from './components/HistoryView.jsx';
 import PlanCard from './components/PlanCard.jsx';
 import ResultCard from './components/ResultCard.jsx';
 import EmptyState from './components/EmptyState.jsx';
@@ -45,6 +49,46 @@ export default function App() {
   const [pendingSend, setPendingSend] = useState(null); // auto-send countdown
   const inputRef = useRef(null);
 
+  // Saved conversations (IndexedDB). chatId null = a new chat that is created on the first message.
+  const [chatId, setChatId] = useState(null);
+  const chatIdRef = useRef(null);
+  const chat = useLiveQuery(() => (chatId ? db.chats.get(chatId) : null), [chatId]);
+  const messages = chat?.messages || [];
+
+  const saveMsgs = useCallback(async (msgs) => {
+    const now = Date.now();
+    const stamped = msgs.map((m) => ({ ...m, ts: now }));
+    if (!chatIdRef.current) {
+      const first = stamped.find((m) => m.role === 'user')?.text || 'New chat';
+      const id = await db.chats.add({ title: first.slice(0, 80), messages: stamped, createdAt: now, updatedAt: now });
+      chatIdRef.current = id;
+      setChatId(id);
+    } else {
+      const cur = await db.chats.get(chatIdRef.current);
+      await db.chats.update(chatIdRef.current, { messages: [...(cur?.messages || []), ...stamped], updatedAt: now });
+    }
+  }, []);
+
+  const newChat = useCallback(() => {
+    chatIdRef.current = null;
+    setChatId(null);
+    setTurn(null);
+    setResult(null);
+    setClarify(null);
+    setPhase('idle');
+    setTab('home');
+  }, []);
+
+  const openChat = useCallback((id) => {
+    chatIdRef.current = id;
+    setChatId(id);
+    setTurn(null);
+    setResult(null);
+    setClarify(null);
+    setPhase('idle');
+    setTab('home');
+  }, []);
+
   const { alerts, dismiss } = useReminders();
 
   const notify = useCallback((msg) => {
@@ -69,7 +113,7 @@ export default function App() {
     const off = () => setOnline(false);
     addEventListener('online', on);
     addEventListener('offline', off);
-    const onMsg = (e) => e.data?.type === 'notification-click' && setTab('today');
+    const onMsg = (e) => e.data?.type === 'notification-click' && setTab('home');
     navigator.serviceWorker?.addEventListener('message', onMsg);
     return () => {
       removeEventListener('online', on);
@@ -87,6 +131,7 @@ export default function App() {
       setInput('');
       setResult(null);
       const shown = text;
+      await saveMsgs([{ role: 'user', text }]);
       const sent = clarify ? `${clarify.original}\n(You asked: "${clarify.question}" My answer: ${text})` : text;
       setClarify(null);
       setPhase('thinking');
@@ -96,6 +141,7 @@ export default function App() {
       if (ask) {
         setClarify({ original: sent, question: ask.args.question });
         setTurn({ transcript: shown, reply: ask.args.question, actions: [], fallback: out.fallbackReason });
+        await saveMsgs([{ role: 'assistant', text: ask.args.question, question: true }]);
         setPhase('idle');
         speak(ask.args.question);
         setTimeout(() => inputRef.current?.focus(), 50);
@@ -104,10 +150,11 @@ export default function App() {
       const brief = out.actions.find((a) => a.tool === 'summarize_day');
       const actions = out.actions.filter((a) => a.tool !== 'summarize_day');
       setTurn({ transcript: shown, reply: brief?.args.summary || out.reply, actions: withKeys(actions), fallback: out.fallbackReason || (out.mock ? 'mock' : null) });
+      await saveMsgs([{ role: 'assistant', text: brief?.args.summary || out.reply, actions }]);
       setPhase(actions.length ? 'plan' : 'idle');
       if (brief) speak(brief.args.summary);
     },
-    [input, phase, clarify],
+    [input, phase, clarify, saveMsgs],
   );
 
   const speech = useSpeech({
@@ -148,6 +195,7 @@ export default function App() {
     const { outcomes } = await runPlan(turn.transcript, actions);
     navigator.vibrate?.(30);
     setResult({ transcript: turn.transcript, actions, outcomes });
+    await saveMsgs([{ role: 'result', actions, outcomes: outcomes.map((o) => ({ ok: o.ok, error: o.error, note: o.note })) }]);
     setPhase('result');
     // Open the first draft (mail / message / maps / calendar) right away, like the demo promises.
     // Skipped while the notification prompt is up so it isn't dismissed.
@@ -158,6 +206,7 @@ export default function App() {
   const cancel = () => {
     setPhase('idle');
     setTurn(null);
+    saveMsgs([{ role: 'assistant', text: 'Cancelled, nothing was run.' }]);
   };
 
   useEffect(() => {
@@ -174,8 +223,8 @@ export default function App() {
 
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';
-  const hasTurn = !!turn;
-  const titles = { home: 'Dashboard', lists: 'Lists', timeline: 'Timeline' };
+  const hasChat = messages.length > 0 || !!turn;
+  const titles = { home: 'Dashboard', lists: 'Lists', chats: 'Chats', activity: 'Activity' };
   const greet = (() => {
     const h = new Date().getHours();
     return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
@@ -188,172 +237,239 @@ export default function App() {
     listening ? speech.stop() : speech.start();
   };
 
-  const NavBtn = ({ id, icon: I, label, onClick }) => {
-    const active = id === tab;
-    return (
-      <button type="button" aria-label={label} onClick={onClick || (() => setTab(id))} className={`grid size-12 place-items-center rounded-2xl transition ${active ? 'text-brand-400' : 'text-white/55 hover:text-white'}`}>
-        <I className="size-[22px]" strokeWidth={active ? 2.4 : 2} />
-      </button>
-    );
-  };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) {
+        e.preventDefault();
+        setTab('home');
+        inputRef.current?.focus();
+      }
+      if (e.key === 'Escape') setShowSettings(false);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+
+  const NAV = [
+    { id: 'home', icon: Home, label: 'Home' },
+    { id: 'lists', icon: ListChecks, label: 'Lists' },
+    { id: 'chats', icon: MessagesSquare, label: 'Chats' },
+    { id: 'activity', icon: Activity, label: 'Activity' },
+    { id: 'settings', icon: Settings, label: 'Settings' },
+  ];
+
+  const lastIdx = messages.length - 1;
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col md:max-w-2xl lg:max-w-none lg:flex-row">
-     <div className="flex min-h-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl">
-      {/* Header */}
-      <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
-        <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
-          {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-        </button>
-        <div className="text-center">
-          <p className="text-[15px] font-bold tracking-tight">{titles[tab]}</p>
-          {settings.mock && <p className="text-[10px] font-semibold tracking-wide text-ink-400 uppercase">mock mode</p>}
-        </div>
-        <button type="button" aria-label="Settings" className="icon-btn relative" onClick={() => setShowSettings(true)}>
-          <Bell className="size-5" />
-          {alerts.length > 0 && <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-brand-500 ring-2 ring-white" />}
-        </button>
-      </header>
-
-      <AnimatePresence>
-        {!online && (
-          <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
-            <p className="mx-5 mb-2 flex items-center lg:mx-10 gap-2 rounded-2xl bg-brand-100 px-3.5 py-2.5 text-xs font-medium text-brand-700">
-              <WifiOff className="size-4 shrink-0" /> Offline. Can’t reach the AI agent, so I’ll plan on-device. Lists, tasks and reminders still work.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Main */}
-      <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-6 lg:px-10">
-        {tab === 'home' && (
-          <div className="grid grid-cols-1 gap-4">
-            {!hasTurn && (
-              <div className="px-1">
-                <p className="text-sm font-medium text-ink-500">{greet}{settings.name ? `, ${settings.name}` : ''}</p>
-                <h1 className="text-[26px] leading-tight font-bold tracking-tight">What needs doing?</h1>
-              </div>
-            )}
-            {hasTurn && (
-              <div className="mx-auto grid w-full grid-cols-1 gap-3 lg:max-w-2xl">
-                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-10 justify-self-end rounded-[22px] rounded-br-md bg-ink-800 px-4 py-3 text-[15px] text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,.5)]">
-                  {turn.transcript}
-                </motion.div>
-                {thinking && (
-                  <div className="card relative overflow-hidden p-5">
-                    <p className="text-sm font-semibold text-ink-500">Thinking…</p>
-                    <div className="mt-3 grid gap-3">
-                      {[0, 1, 2].map((i) => (
-                        <div key={i} className="flex items-center gap-3">
-                          <div className="size-11 rounded-2xl bg-ink-100 dark:bg-white/5" />
-                          <div className="grid flex-1 gap-1.5">
-                            <div className="h-3 w-2/3 rounded-full bg-ink-100 dark:bg-white/5" />
-                            <div className="h-2.5 w-1/3 rounded-full bg-ink-100 dark:bg-white/5" />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="shimmer absolute inset-0" />
-                  </div>
-                )}
-                {!thinking && turn.reply && !(phase === 'plan' || phase === 'running') && !result && (
-                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`mr-10 flex items-start gap-2 justify-self-start rounded-[22px] rounded-bl-md px-4 py-3 text-[15px] ${clarify ? 'bg-brand-100 text-brand-700' : 'card'}`}>
-                    {clarify && <HelpCircle className="mt-0.5 size-4 shrink-0" />}
-                    {turn.reply}
-                  </motion.div>
-                )}
-                <AnimatePresence mode="wait">
-                  {(phase === 'plan' || phase === 'running') && (
-                    <PlanCard key="plan" transcript={turn.transcript} reply={turn.reply} actions={turn.actions} fallback={turn.fallback} busy={phase === 'running'} onChange={(actions) => setTurn((t) => ({ ...t, actions }))} onApprove={approve} onCancel={cancel} />
-                  )}
-                  {phase === 'result' && result && (
-                    <ResultCard
-                      key="result"
-                      {...result}
-                      onDone={() => {
-                        setResult(null);
-                        setTurn(null);
-                        setPhase('idle');
-                      }}
-                    />
-                  )}
-                </AnimatePresence>
-                {phase === 'idle' && !clarify && (
-                  <button type="button" className="justify-self-center text-xs font-semibold text-ink-400" onClick={cancel}>
-                    Clear
-                  </button>
-                )}
-              </div>
-            )}
-            {!hasTurn && (
-              <Dashboard>
-                <EmptyHint onPick={submit} />
-              </Dashboard>
-            )}
-          </div>
-        )}
-        {tab === 'lists' && <ListsView />}
-        {tab === 'timeline' && <Timeline />}
-      </main>
-
-      {/* Composer pill */}
-      <div className="px-5 pb-3 lg:px-10 lg:pb-6">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-          className="mx-auto flex w-full items-center gap-2 rounded-full bg-white/90 py-1.5 lg:max-w-2xl pr-1.5 pl-5 shadow-[0_10px_26px_-12px_rgba(90,60,30,.35)] ring-1 ring-white dark:bg-ink-900 dark:ring-white/5"
-        >
-          {pendingSend ? (
-            <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
-              <span className="block truncate text-[15px]">{input}</span>
-              <span className="mt-1 block h-1 overflow-hidden rounded-full bg-ink-100 dark:bg-white/10">
-                <motion.span className="block h-full bg-brand-500" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.4, ease: 'linear' }} />
-              </span>
-            </button>
-          ) : (
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={listening ? 'Listening…' : clarify ? 'Type your answer…' : 'Type or tap the mic…  (press / to type)'}
-              className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-ink-400"
-            />
-          )}
-          <button type="submit" aria-label="Send" disabled={!input.trim() || thinking} className="grid size-10 place-items-center rounded-full bg-ink-800 text-white transition active:scale-95 disabled:bg-ink-200 disabled:text-ink-400 dark:bg-brand-500 dark:disabled:bg-white/10">
-            <ArrowUp className="size-5" strokeWidth={2.6} />
+      <div className="flex min-h-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl">
+        {/* Header */}
+        <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
+          <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
+            {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
-        </form>
+          <div className="text-center">
+            <p className="text-[15px] font-bold tracking-tight">{titles[tab]}</p>
+            {settings.mock && <p className="text-[10px] font-semibold tracking-wide text-ink-400 uppercase">mock mode</p>}
+          </div>
+          <button type="button" aria-label="New chat" title="New chat" className="icon-btn" onClick={newChat}>
+            <SquarePen className="size-5" />
+          </button>
+        </header>
+
+        <AnimatePresence>
+          {!online && (
+            <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+              <p className="mx-5 mb-2 flex items-center gap-2 rounded-2xl bg-brand-100 px-3.5 py-2.5 text-xs font-medium text-brand-700 lg:mx-10">
+                <WifiOff className="size-4 shrink-0" /> Offline. Can’t reach the AI agent, so I’ll plan on-device. Lists, tasks and reminders still work.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Main */}
+        <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-6 lg:px-10">
+          {tab === 'home' && (
+            <div className="grid grid-cols-1 gap-4">
+              {!hasChat && (
+                <div className="px-1">
+                  <p className="text-sm font-medium text-ink-500">
+                    {greet}
+                    {settings.name ? `, ${settings.name}` : ''}
+                  </p>
+                  <h1 className="text-[26px] leading-tight font-bold tracking-tight">What needs doing?</h1>
+                </div>
+              )}
+              {hasChat && (
+                <div className="mx-auto grid w-full grid-cols-1 gap-3 lg:max-w-2xl">
+                  {chat?.title && (
+                    <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-ink-400">
+                      <MessagesSquare className="size-3.5" /> Saved to Chats
+                    </p>
+                  )}
+                  {messages.map((m, i) => {
+                    const live = i === lastIdx;
+                    if (m.role === 'user')
+                      return (
+                        <div key={i} className="ml-10 justify-self-end rounded-[22px] rounded-br-md bg-ink-800 px-4 py-3 text-[15px] text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,.5)]">
+                          {m.text}
+                        </div>
+                      );
+                    if (m.role === 'assistant') {
+                      const hideActions = (live && (phase === 'plan' || phase === 'running')) || (i === lastIdx - 1 && phase === 'result');
+                      return (
+                        <div key={i} className="mr-10 grid justify-self-start gap-2">
+                          {m.text && (
+                            <div className={`flex items-start gap-2 rounded-[22px] rounded-bl-md px-4 py-3 text-[15px] ${m.question ? 'bg-brand-100 text-brand-700' : 'card'}`}>
+                              {m.question && <HelpCircle className="mt-0.5 size-4 shrink-0" />}
+                              {m.text}
+                            </div>
+                          )}
+                          {!hideActions && m.actions?.length > 0 && <ActionChips actions={m.actions} />}
+                        </div>
+                      );
+                    }
+                    // result
+                    if (live && phase === 'result') return null;
+                    return (
+                      <div key={i} className="mr-10 justify-self-start">
+                        <p className="mb-1 px-1 text-xs font-semibold text-ink-500">
+                          {m.outcomes.filter((o) => o.ok).length}/{m.outcomes.length} done
+                        </p>
+                        <ActionChips actions={m.actions} outcomes={m.outcomes} />
+                      </div>
+                    );
+                  })}
+                  {thinking && (
+                    <div className="card relative overflow-hidden p-5">
+                      <p className="text-sm font-semibold text-ink-500">Thinking…</p>
+                      <div className="mt-3 grid gap-3">
+                        {[0, 1, 2].map((i) => (
+                          <div key={i} className="flex items-center gap-3">
+                            <div className="size-11 rounded-2xl bg-ink-100/70 dark:bg-white/5" />
+                            <div className="grid flex-1 gap-1.5">
+                              <div className="h-3 w-2/3 rounded-full bg-ink-100/70 dark:bg-white/5" />
+                              <div className="h-2.5 w-1/3 rounded-full bg-ink-100/70 dark:bg-white/5" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="shimmer absolute inset-0" />
+                    </div>
+                  )}
+                  <AnimatePresence mode="wait">
+                    {(phase === 'plan' || phase === 'running') && turn && (
+                      <PlanCard key="plan" transcript={turn.transcript} reply={null} actions={turn.actions} fallback={turn.fallback} busy={phase === 'running'} onChange={(actions) => setTurn((t) => ({ ...t, actions }))} onApprove={approve} onCancel={cancel} />
+                    )}
+                    {phase === 'result' && result && (
+                      <ResultCard
+                        key="result"
+                        {...result}
+                        onDone={() => {
+                          setResult(null);
+                          setTurn(null);
+                          setPhase('idle');
+                        }}
+                      />
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+              {!hasChat && (
+                <Dashboard>
+                  <EmptyState onPick={submit} />
+                </Dashboard>
+              )}
+            </div>
+          )}
+          {tab === 'lists' && <ListsView />}
+          {tab === 'chats' && <HistoryView currentId={chatId} onOpen={openChat} onNew={newChat} />}
+          {tab === 'activity' && <Timeline />}
+        </main>
+
+        {/* Command bar: text input, then the mic to its right */}
+        <div className="px-5 pb-3 lg:px-10 lg:pb-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+            className="glass glass-refract mx-auto flex w-full items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:max-w-2xl"
+          >
+            {pendingSend ? (
+              <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
+                <span className="block truncate text-[15px]">{input}</span>
+                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-ink-100 dark:bg-white/10">
+                  <motion.span className="block h-full bg-brand-500" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.4, ease: 'linear' }} />
+                </span>
+              </button>
+            ) : (
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={listening ? 'Listening…' : clarify ? 'Type your answer…' : 'Type a command  (press / to focus)'}
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-ink-400"
+              />
+            )}
+            {input && (
+              <button
+                type="button"
+                aria-label="Clear text"
+                className="grid size-9 shrink-0 place-items-center rounded-full text-ink-400 hover:bg-black/5"
+                onClick={() => {
+                  setInput('');
+                  setPendingSend(null);
+                  inputRef.current?.focus();
+                }}
+              >
+                <X className="size-[18px]" />
+              </button>
+            )}
+            {input.trim() && !listening && (
+              <button type="submit" aria-label="Send" disabled={thinking} className="grid size-10 shrink-0 place-items-center rounded-full bg-ink-800 text-white transition active:scale-95 disabled:opacity-40">
+                <ArrowUp className="size-5" strokeWidth={2.6} />
+              </button>
+            )}
+            <div className="relative grid shrink-0 place-items-center">
+              {listening && <motion.span className="absolute size-11 rounded-full bg-brand-400/50" animate={{ scale: [1, 1.7], opacity: [0.6, 0] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'easeOut' }} />}
+              <motion.button type="button" aria-label={listening ? 'Stop listening' : 'Speak a command'} onClick={onMic} whileTap={{ scale: 0.92 }} className="relative grid size-11 place-items-center rounded-full bg-brand-400 text-ink-900 shadow-[0_8px_18px_-6px_rgba(246,146,90,.8)]">
+                {thinking ? (
+                  <motion.span className="size-5 rounded-full border-[3px] border-ink-900/25 border-t-ink-900" animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} />
+                ) : listening ? (
+                  <Square className="size-5 fill-current" />
+                ) : (
+                  <Mic className="size-5" strokeWidth={2.3} />
+                )}
+              </motion.button>
+            </div>
+          </form>
+        </div>
       </div>
 
-     </div>
-      {/* Bottom nav with raised mic / desktop sidebar */}
-      <nav className="safe-bottom relative rounded-t-[32px] bg-ink-800 px-5 pt-3 pb-2 shadow-[0_-10px_30px_-12px_rgba(0,0,0,.45)] lg:order-first lg:flex lg:w-24 lg:flex-col lg:justify-center lg:rounded-t-none lg:rounded-r-[36px] lg:px-0 lg:py-8 lg:shadow-[10px_0_30px_-14px_rgba(0,0,0,.45)] dark:bg-ink-900">
-        <img src="/favicon.svg" alt="" className="mx-auto mb-8 hidden size-11 rounded-2xl lg:block" />
-        <div className="grid grid-cols-5 items-center justify-items-center lg:flex lg:flex-col lg:gap-5">
-          <NavBtn id="home" icon={Home} label="Home" />
-          <NavBtn id="lists" icon={ListChecks} label="Lists" />
-          <div className="relative -mt-9 grid place-items-center lg:mt-0">
-            {listening && (
-              <>
-                <motion.span className="absolute size-16 rounded-3xl bg-brand-400/40" animate={{ scale: [1, 1.5], opacity: [0.6, 0] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut' }} />
-                <motion.span className="absolute size-16 rounded-3xl bg-brand-400/30" animate={{ scale: [1, 1.8], opacity: [0.5, 0] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut', delay: 0.4 }} />
-              </>
-            )}
-            <motion.button type="button" aria-label={listening ? 'Stop listening' : 'Speak a command'} onClick={onMic} whileTap={{ scale: 0.92 }} className="relative grid size-16 place-items-center rounded-3xl bg-brand-400 text-ink-900 shadow-[0_12px_26px_-6px_rgba(246,146,90,.75)] ring-[6px] ring-ink-50 lg:ring-0 dark:ring-ink-950">
-              {thinking ? (
-                <motion.span className="size-6 rounded-full border-[3px] border-ink-900/25 border-t-ink-900" animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} />
-              ) : listening ? (
-                <Square className="size-6 fill-current" />
-              ) : (
-                <Mic className="size-7" strokeWidth={2.2} />
-              )}
-            </motion.button>
-          </div>
-          <NavBtn id="timeline" icon={History} label="Timeline" />
-          <NavBtn id="settings" icon={Settings} label="Settings" onClick={() => setShowSettings(true)} />
+      {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
+      <nav className="safe-bottom glass-dark glass-refract relative mx-3 mb-2 rounded-[30px] px-2 py-2 lg:order-first lg:m-4 lg:flex lg:w-24 lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-6">
+        <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-6 hidden size-11 rounded-2xl lg:block" />
+        <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
+          {NAV.map((n) => {
+            const active = n.id === tab || (n.id === 'settings' && showSettings);
+            return (
+              <button
+                key={n.id}
+                type="button"
+                aria-label={n.label}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => (n.id === 'settings' ? setShowSettings(true) : setTab(n.id))}
+                className={`relative flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-2 text-[10px] font-semibold transition-colors lg:w-full lg:py-3 ${active ? 'text-ink-900' : 'text-white/60 hover:text-white'}`}
+              >
+                {active && (
+                  <motion.span layoutId="navpill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[22px] bg-gradient-to-b from-brand-200 to-brand-400 shadow-[0_6px_16px_-6px_rgba(246,146,90,.8),inset_0_1px_0_rgba(255,255,255,.6)]" />
+                )}
+                <n.icon className="relative size-[22px]" strokeWidth={active ? 2.4 : 2} />
+                <span className="relative">{n.label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 
@@ -361,7 +477,7 @@ export default function App() {
       <div className="pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto grid max-w-md gap-2 px-4 pt-[max(env(safe-area-inset-top),0.75rem)]">
         <AnimatePresence>
           {alerts.map((a) => (
-            <motion.div key={a.key} initial={{ y: -40, opacity: 0, scale: 0.95 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -30, opacity: 0 }} className="pointer-events-auto flex items-center gap-3 rounded-[26px] bg-ink-800 p-3 pr-3 text-white shadow-2xl">
+            <motion.div key={a.key} initial={{ y: -40, opacity: 0, scale: 0.95 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -30, opacity: 0 }} className="glass-dark pointer-events-auto flex items-center gap-3 rounded-[26px] p-3 pr-3 text-white">
               <motion.span animate={{ rotate: [0, -15, 15, -10, 10, 0] }} transition={{ duration: 0.8, repeat: 2 }} className="grid size-11 place-items-center rounded-2xl bg-brand-400 text-ink-900">
                 <Bell className="size-5" />
               </motion.span>
@@ -375,7 +491,7 @@ export default function App() {
             </motion.div>
           ))}
           {toasts.map((t) => (
-            <motion.div key={t.id} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className="justify-self-center rounded-full bg-ink-800/95 px-4 py-2 text-sm text-white shadow-lg">
+            <motion.div key={t.id} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className="glass-dark justify-self-center rounded-full px-4 py-2 text-sm text-white">
               {t.msg}
             </motion.div>
           ))}
@@ -387,6 +503,25 @@ export default function App() {
   );
 }
 
-function EmptyHint({ onPick }) {
-  return <EmptyState onPick={onPick} />;
+/** Compact list of actions inside a chat bubble. */
+function ActionChips({ actions, outcomes }) {
+  return (
+    <ul className="card grid gap-0.5 p-2">
+      {actions.map((a, i) => {
+        const d = describe(a);
+        const o = outcomes?.[i];
+        return (
+          <li key={i} className="flex items-center gap-2.5 rounded-xl px-1.5 py-1">
+            <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${TINT[d.tint] || TINT.sand}`}>
+              <d.icon className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className={`truncate text-sm font-semibold ${o && !o.ok ? 'text-red-600' : ''}`}>{d.title}</p>
+              <p className="truncate text-xs text-ink-500">{o && !o.ok ? o.error : d.detail}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }

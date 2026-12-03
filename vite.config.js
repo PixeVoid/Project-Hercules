@@ -46,6 +46,7 @@ export default defineConfig(({ mode }) => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'sw-extra.js'],
         manifest: {
+          id: '/',
           name: 'Talk-to-Do',
           short_name: 'Talk-to-Do',
           description: 'Say it once. An AI agent plans the actions and runs them on your phone.',

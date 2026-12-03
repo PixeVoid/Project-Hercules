@@ -12,6 +12,15 @@
     <title>Talk-to-Do</title>
   </head>
   <body>
+    <!-- Liquid glass refraction filter (technique from lucasromerodb/liquid-glass-effect-macos and archisvaze/liquid-glass):
+         turbulence displaces what is behind the glass. Used only in Chromium; other browsers get a plain frosted blur. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="liquid-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.01" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="3" result="soft" />
+        <feDisplacementMap in="SourceGraphic" in2="soft" scale="34" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
     <div id="root">
       <div style="height:100%;display:grid;place-items:center;background:#f4efe8">
         <img src="/favicon.svg" alt="" width="96" height="96" style="border-radius:26px;box-shadow:0 18px 40px -16px rgba(60,40,20,.5)" />

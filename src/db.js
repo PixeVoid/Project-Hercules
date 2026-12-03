@@ -13,6 +13,8 @@ db.version(1).stores({
   runs: '++id, transcript, createdAt',
   timers: '++id, endsAt, done, createdAt',
 });
+// v2: saved conversations. messages = [{ role: 'user'|'assistant'|'result', text, actions, outcomes, ts }]
+db.version(2).stores({ chats: '++id, updatedAt, createdAt' });
 
 /** Last few created items, sent to the agent so "that"/"it" follow-ups work. */
 export async function recentItems(limit = 6) {

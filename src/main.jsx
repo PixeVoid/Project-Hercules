@@ -10,6 +10,9 @@ const pref = localStorage.getItem('ttd-theme');
 const dark = pref ? pref === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 document.documentElement.classList.toggle('dark', dark);
 
+// SVG-filter refraction in backdrop-filter only works in Chromium; everyone else keeps the frosted blur.
+if (navigator.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand))) document.documentElement.classList.add('lg-refract');
+
 registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')).render(

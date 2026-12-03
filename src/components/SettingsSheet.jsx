@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { X } from 'lucide-react';
 import { resetAll } from '../db.js';
 import { seedDemo } from '../demo.js';
 import { ensureNotificationPermission } from '../hooks/useReminders.js';
 
 const row = 'flex items-center justify-between gap-3 py-3';
 const input =
-  'rounded-xl bg-ink-50 px-3 py-2 text-sm ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:ring-white/10';
+  'rounded-xl bg-white/70 px-3 py-2 text-sm ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:ring-white/10';
 
 function Toggle({ on, onChange, label }) {
   return (
@@ -29,17 +30,22 @@ export default function SettingsSheet({ settings, setSettings, onClose, notify }
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
   return (
     <motion.div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
       <motion.div
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-        className="safe-bottom relative w-full max-w-md rounded-t-[2rem] bg-white px-5 pt-3 md:rounded-[2rem] dark:bg-ink-900"
+        className="safe-bottom glass glass-refract relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-[2rem] px-5 pt-3 md:rounded-[2rem]"
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-ink-200 dark:bg-white/15" />
-        <h2 className="text-xl font-bold">Settings</h2>
-        <div className="divide-y divide-ink-100 dark:divide-white/5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold">Settings</h2>
+          <button type="button" aria-label="Close settings" onClick={onClose} className="icon-btn !size-10">
+            <X className="size-5" />
+          </button>
+        </div>
+        <div className="divide-y divide-ink-200/60 dark:divide-white/5">
           <label className={row}>
             <span className="text-sm font-medium">Your name (signs emails)</span>
             <input className={`${input} w-36`} value={settings.name} onChange={(e) => set('name', e.target.value)} />
