@@ -7,9 +7,11 @@ import { mockPlan, mockBrief } from './mock.js';
 
 const DEFAULT_MODELS = {
   anthropic: 'claude-haiku-5-5',
-  gemini: 'gemini-3.5-flash-lite',
+  gemini: 'gemini-3.8-flash',
   openai: 'gpt-4o-mini',
 };
+
+const DEFAULT_FALLBACKS = { gemini: 'gemini-3.5-flash-lite,gemini-3.1-flash-lite', anthropic: '', openai: '' };
 
 export function buildSystemPrompt({ now, timezone, recent, userName, mode, day }) {
   const base = `You are Talk-to-Do, a phone assistant that turns what the user says into actions.
@@ -178,14 +180,21 @@ export async function plan(body, env = process.env) {
     forceTool: mode === 'brief' ? 'summarize_day' : null,
   };
 
+  // Try the primary model, then fall back through LLM_FALLBACK_MODELS when a model is overloaded (503/429).
+  const chain = [args.model, ...(env.LLM_FALLBACK_MODELS || DEFAULT_FALLBACKS[provider] || '').split(',').map((x) => x.trim()).filter((x) => x && x !== args.model)];
   let out;
-  try {
-    out = await providers[provider](args);
-  } catch (e) {
-    if (e.status && e.status < 500 && e.status !== 429) throw e;
-    await new Promise((r) => setTimeout(r, 600));
-    out = await providers[provider](args); // retry once on 5xx / 429 / network
+  let lastErr;
+  for (const model of chain) {
+    try {
+      out = await providers[provider]({ ...args, model });
+      args.model = model;
+      break;
+    } catch (e) {
+      lastErr = e;
+      if (e.status && e.status < 500 && e.status !== 429) throw e;
+    }
   }
+  if (!out) throw lastErr;
 
   const actions = out.calls.map(validateAction).filter(Boolean);
   const ask = actions.find((a) => a.tool === 'ask_user');
@@ -193,5 +202,5 @@ export async function plan(body, env = process.env) {
     ask?.args.question ||
     out.reply ||
     (actions.length ? (actions.length === 1 ? 'Got it, 1 thing.' : `Got it, ${actions.length} things.`) : "I'm not sure what to do with that.");
-  return { reply, actions: ask ? [ask] : actions, provider };
+  return { reply, actions: ask ? [ask] : actions, provider, model: args.model };
 }
