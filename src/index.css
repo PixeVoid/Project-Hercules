@@ -39,14 +39,25 @@ body,
 }
 
 body {
-  background: radial-gradient(120% 60% at 50% 0%, #faf6f0 0%, #efe8df 60%, #e9e0d5 100%) fixed;
+  background-color: #efe8df;
+  background-image:
+    radial-gradient(60% 40% at 15% 8%, rgba(249, 162, 108, 0.55) 0%, transparent 70%),
+    radial-gradient(55% 38% at 92% 30%, rgba(255, 207, 170, 0.7) 0%, transparent 70%),
+    radial-gradient(70% 45% at 30% 95%, rgba(246, 146, 90, 0.35) 0%, transparent 70%),
+    linear-gradient(180deg, #faf6f0 0%, #efe8df 100%);
+  background-attachment: fixed;
   @apply text-ink-900 antialiased;
   overscroll-behavior-y: none;
 }
 .dark body {
-  background: #1b1a18;
+  background-color: #1b1a18;
+  background-image:
+    radial-gradient(60% 40% at 15% 8%, rgba(249, 162, 108, 0.22) 0%, transparent 70%),
+    radial-gradient(55% 38% at 92% 35%, rgba(246, 146, 90, 0.14) 0%, transparent 70%);
   @apply text-ink-50;
 }
+
+
 
 /* ---- Liquid glass ---- */
 @utility glass {
