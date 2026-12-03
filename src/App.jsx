@@ -243,7 +243,7 @@ export default function App() {
     mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
   }, []);
-  useLiquidGlass(navRef, { bezel: wide ? 44 : 30, scale: 190 }, [wide]);
+  useLiquidGlass(navRef, { bezel: wide ? 48 : 34, scale: 240, blur: 0 }, [wide]);
   useLiquidGlass(barRef, { bezel: 28, scale: 150 });
 
   const listening = speech.status === 'listening';
@@ -500,7 +500,7 @@ export default function App() {
       </div>
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
-      <nav ref={navRef} className="safe-bottom glass-dark relative mx-3 mb-2 rounded-[30px] px-2 py-2 lg:order-first lg:m-0 lg:flex lg:w-[88px] lg:flex-none lg:flex-col lg:justify-start lg:self-center lg:rounded-[36px] lg:px-2 lg:py-6">
+      <nav ref={navRef} className="safe-bottom glass-clear relative mx-3 mb-2 rounded-[30px] px-2 py-2 lg:order-first lg:m-0 lg:flex lg:w-[88px] lg:flex-none lg:flex-col lg:justify-start lg:self-center lg:rounded-[36px] lg:px-2 lg:py-6">
         <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-6 hidden size-11 rounded-2xl lg:block" />
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {
@@ -512,10 +512,10 @@ export default function App() {
                 aria-label={n.label}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => (n.id === 'settings' ? setShowSettings(true) : setTab(n.id))}
-                className={`relative flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-2 text-[10px] font-semibold transition-colors lg:w-full lg:py-3 ${active ? 'text-ink-900' : 'text-white/60 hover:text-white'}`}
+                className={`relative flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-2 text-[10px] font-semibold transition-colors lg:w-full lg:py-3 ${active ? 'text-ink-900' : 'text-ink-600 hover:text-ink-900'}`}
               >
                 {active && (
-                  <motion.span layoutId="navpill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[22px] bg-gradient-to-b from-brand-200 to-brand-400 shadow-[0_6px_16px_-6px_rgba(246,146,90,.8),inset_0_1px_0_rgba(255,255,255,.6)]" />
+                  <motion.span layoutId="navpill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[22px] bg-white/65 shadow-[0_8px_20px_-8px_rgba(60,40,20,.4),inset_0_1.5px_0_#fff,inset_0_-1px_1px_rgba(120,90,60,.15)] ring-1 ring-white/80" />
                 )}
                 <n.icon className="relative size-[22px]" strokeWidth={active ? 2.4 : 2} />
                 <span className="relative">{n.label}</span>
