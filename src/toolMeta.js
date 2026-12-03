@@ -1,3 +1,4 @@
+import { Bell, CheckCircle2, ShoppingBasket, Mail, CalendarDays, Pencil, MessageCircle, Timer, MapPin, CircleHelp, Sun, Luggage, Gift, NotebookPen } from 'lucide-react';
 import { format, isToday, isTomorrow, differenceInCalendarDays } from 'date-fns';
 
 export function when(iso) {
@@ -13,25 +14,33 @@ export function when(iso) {
 }
 
 export const TOOL_META = {
-  create_reminder: { icon: '⏰', label: 'Reminder', tint: 'amber' },
-  add_task: { icon: '✅', label: 'Task', tint: 'green' },
-  add_to_list: { icon: '🛒', label: 'List', tint: 'teal' },
-  draft_email: { icon: '✉️', label: 'Email draft', tint: 'blue' },
-  add_calendar_event: { icon: '📅', label: 'Calendar', tint: 'violet' },
-  update_item: { icon: '✏️', label: 'Update', tint: 'slate' },
-  send_message: { icon: '💬', label: 'Message', tint: 'green' },
-  set_timer: { icon: '⏱️', label: 'Timer', tint: 'amber' },
-  open_maps: { icon: '🗺️', label: 'Maps', tint: 'teal' },
-  ask_user: { icon: '❓', label: 'Question', tint: 'slate' },
-  summarize_day: { icon: '☀️', label: 'Your day', tint: 'amber' },
+  create_reminder: { icon: Bell, label: 'Reminder', tint: 'orange' },
+  add_task: { icon: CheckCircle2, label: 'Task', tint: 'sage' },
+  add_to_list: { icon: ShoppingBasket, label: 'List', tint: 'sand' },
+  draft_email: { icon: Mail, label: 'Email draft', tint: 'sky' },
+  add_calendar_event: { icon: CalendarDays, label: 'Calendar', tint: 'rose' },
+  update_item: { icon: Pencil, label: 'Update', tint: 'sand' },
+  send_message: { icon: MessageCircle, label: 'Message', tint: 'sage' },
+  set_timer: { icon: Timer, label: 'Timer', tint: 'orange' },
+  open_maps: { icon: MapPin, label: 'Maps', tint: 'sky' },
+  ask_user: { icon: CircleHelp, label: 'Question', tint: 'sand' },
+  summarize_day: { icon: Sun, label: 'Your day', tint: 'orange' },
 };
 
-const listIcon = (name) =>
-  /grocer|food|shop/.test(name) ? '🛒' : /pack|trip|travel/.test(name) ? '🧳' : /gift/.test(name) ? '🎁' : '📝';
+// Soft pastel tile colours (bg + icon colour), one family so everything reads as one set.
+export const TINT = {
+  orange: 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200',
+  sage: 'bg-[#e3ebdc] text-[#4f6b45] dark:bg-[#4f6b45]/30 dark:text-[#b9d3ad]',
+  sand: 'bg-ink-100 text-ink-600 dark:bg-white/10 dark:text-ink-200',
+  sky: 'bg-[#e1e9ee] text-[#4a6a7d] dark:bg-[#4a6a7d]/30 dark:text-[#b4cfde]',
+  rose: 'bg-[#f3e1dc] text-[#9a5446] dark:bg-[#9a5446]/30 dark:text-[#f0bfb4]',
+};
+
+export const listIcon = (name = '') => (/grocer|food|shop/.test(name) ? ShoppingBasket : /pack|trip|travel/.test(name) ? Luggage : /gift/.test(name) ? Gift : NotebookPen);
 
 /** { icon, title, detail } for showing an action to a human. */
 export function describe({ tool, args = {} }) {
-  const meta = TOOL_META[tool] || { icon: '•', label: tool };
+  const meta = TOOL_META[tool] || { icon: CircleHelp, label: tool, tint: 'sand' };
   switch (tool) {
     case 'create_reminder':
       return { ...meta, title: args.text, detail: when(args.datetime) };

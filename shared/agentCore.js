@@ -7,7 +7,7 @@ import { mockPlan, mockBrief } from './mock.js';
 
 const DEFAULT_MODELS = {
   anthropic: 'claude-haiku-5-5',
-  gemini: 'gemini-flash-latest',
+  gemini: 'gemini-3.5-flash-lite',
   openai: 'gpt-4o-mini',
 };
 

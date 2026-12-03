@@ -3,25 +3,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --color-brand-50: #fff4ef;
-  --color-brand-100: #ffe4d8;
-  --color-brand-200: #ffc5ad;
-  --color-brand-400: #ff8a5c;
-  --color-brand-500: #ff6a4d;
-  --color-brand-600: #f0484f;
-  --color-brand-700: #c92f4a;
-  --color-ink-50: #f7f5f3;
-  --color-ink-100: #efebe7;
-  --color-ink-200: #e0d9d3;
-  --color-ink-300: #c4bab1;
-  --color-ink-400: #968b82;
-  --color-ink-500: #6f655d;
-  --color-ink-600: #4f4741;
-  --color-ink-700: #37312d;
-  --color-ink-800: #231f1c;
-  --color-ink-900: #171412;
-  --color-ink-950: #0f0d0c;
+  --font-sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-brand-50: #fff3ea;
+  --color-brand-100: #fde3d0;
+  --color-brand-200: #fbcaa8;
+  --color-brand-400: #f9a26c;
+  --color-brand-500: #f6925a;
+  --color-brand-600: #ec7a3c;
+  --color-brand-700: #c9602a;
+  --color-ink-50: #f4efe8;
+  --color-ink-100: #ebe4da;
+  --color-ink-200: #ddd4c8;
+  --color-ink-300: #c2b8aa;
+  --color-ink-400: #9a9084;
+  --color-ink-500: #756c62;
+  --color-ink-600: #544d45;
+  --color-ink-700: #3a3631;
+  --color-ink-800: #2b2926;
+  --color-ink-900: #242321;
+  --color-ink-950: #1b1a18;
 }
 
 :root {
@@ -39,8 +39,13 @@ body,
 }
 
 body {
-  @apply bg-ink-50 text-ink-900 antialiased dark:bg-ink-950 dark:text-ink-50;
+  background: radial-gradient(120% 60% at 50% 0%, #faf6f0 0%, #efe8df 60%, #e9e0d5 100%) fixed;
+  @apply text-ink-900 antialiased;
   overscroll-behavior-y: none;
+}
+.dark body {
+  background: #1b1a18;
+  @apply text-ink-50;
 }
 
 .safe-top {
@@ -51,25 +56,32 @@ body {
 }
 
 @utility card {
-  @apply rounded-3xl bg-white shadow-[0_1px_2px_rgba(40,20,10,.06),0_8px_24px_-12px_rgba(40,20,10,.15)] ring-1 ring-ink-200/60 dark:bg-ink-900 dark:ring-white/5 dark:shadow-none;
+  @apply rounded-[28px] shadow-[0_1px_0_rgba(255,255,255,.9)_inset,0_10px_30px_-14px_rgba(90,60,30,.22)] ring-1 ring-white/70 dark:bg-ink-900 dark:ring-white/5 dark:shadow-none;
+  background: linear-gradient(180deg, #ffffff 0%, #fbf7f2 100%);
+}
+.dark .card {
+  background: #242321;
 }
 
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase;
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.97] disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition active:scale-[.97] disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-500/25;
+  @apply btn bg-ink-800 text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,.5)] dark:bg-brand-500 dark:text-ink-950;
 }
 @utility btn-ghost {
-  @apply btn bg-ink-100 text-ink-700 hover:bg-ink-200 dark:bg-white/5 dark:text-ink-200 dark:hover:bg-white/10;
+  @apply btn bg-white/80 text-ink-700 ring-1 ring-ink-200/70 hover:bg-white dark:bg-white/5 dark:text-ink-200 dark:ring-white/10;
+}
+@utility icon-btn {
+  @apply grid size-11 place-items-center rounded-2xl bg-white/90 text-ink-800 shadow-[0_6px_16px_-8px_rgba(90,60,30,.3)] ring-1 ring-white transition active:scale-95 dark:bg-ink-900 dark:text-ink-100 dark:ring-white/5;
 }
 
 .shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.3s infinite;
 }

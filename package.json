@@ -10,10 +10,12 @@
     "test:agent": "node scripts/test-agent.js"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
     "date-fns": "^4.4.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "framer-motion": "^14.14.0",
+    "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

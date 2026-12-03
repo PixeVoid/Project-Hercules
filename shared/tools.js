@@ -174,6 +174,7 @@ export function validateAction(action) {
       continue;
     }
     if (prop.type === 'string' && typeof v !== 'string') args[key] = String(v);
+    if (prop.type === 'string' && typeof args[key] === 'string') args[key] = args[key].replace(/\\n/g, '\n').trim();
     if (prop.type === 'number' && typeof v !== 'number') {
       const n = Number(v);
       if (Number.isNaN(n)) return null;

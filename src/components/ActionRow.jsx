@@ -1,17 +1,9 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
-import { describe } from '../toolMeta.js';
+import { Check, Pencil, X } from 'lucide-react';
+import { describe, TINT } from '../toolMeta.js';
 import { localIso } from '../agent.js';
-
-const TINTS = {
-  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
-  green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300',
-  teal: 'bg-teal-100 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300',
-  blue: 'bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300',
-  violet: 'bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300',
-  slate: 'bg-ink-100 text-ink-600 dark:bg-white/10 dark:text-ink-300',
-};
 
 const toLocalInput = (iso) => {
   const d = new Date(iso);
@@ -57,7 +49,7 @@ const FIELDS = {
 };
 
 const inputCls =
-  'w-full rounded-xl bg-ink-50 px-3 py-2 text-sm text-ink-900 ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:text-ink-50 dark:ring-white/10';
+  'w-full rounded-2xl bg-ink-50 px-3.5 py-2.5 text-sm text-ink-900 ring-1 ring-ink-200 outline-none focus:ring-2 focus:ring-brand-400 dark:bg-white/5 dark:text-ink-50 dark:ring-white/10';
 
 export default function ActionRow({ action, index, onRemove, onChange, status, editable = true }) {
   const [editing, setEditing] = useState(false);
@@ -84,14 +76,14 @@ export default function ActionRow({ action, index, onRemove, onChange, status, e
       className="list-none"
     >
       <div className="flex items-start gap-3 rounded-2xl p-2.5">
-        <div className={`grid size-10 shrink-0 place-items-center rounded-2xl text-lg ${TINTS[d.tint] || TINTS.slate}`}>{d.icon}</div>
+        <div className={`grid size-11 shrink-0 place-items-center rounded-2xl ${TINT[d.tint] || TINT.sand}`}>
+          <d.icon className="size-5" strokeWidth={2} />
+        </div>
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold tracking-wide text-ink-400 uppercase">{d.label}</span>
-            {status === 'done' && <span className="chip bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">✓ done</span>}
-            {status === 'failed' && <span className="chip bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300">failed</span>}
+            <span className="text-xs font-medium text-ink-400">{d.label}</span>
           </div>
-          <p className="truncate leading-snug font-semibold text-ink-900 dark:text-ink-50">{d.title}</p>
+          <p className="truncate text-[15px] leading-snug font-semibold text-ink-900 dark:text-ink-50">{d.title}</p>
           {d.detail && <p className="text-sm text-ink-500 dark:text-ink-400">{d.detail}</p>}
           {d.body && !editing && <p className="mt-1 line-clamp-2 text-sm text-ink-500 dark:text-ink-400">{d.body.replace(/\s*\n+\s*/g, ' ')}</p>}
         </div>
@@ -104,7 +96,7 @@ export default function ActionRow({ action, index, onRemove, onChange, status, e
                 onClick={() => setEditing((e) => !e)}
                 className={`grid size-8 place-items-center rounded-full text-sm transition ${editing ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-200' : 'text-ink-400 hover:bg-ink-100 dark:hover:bg-white/10'}`}
               >
-                ✎
+                <Pencil className="size-4" />
               </button>
             )}
             <button
@@ -113,7 +105,7 @@ export default function ActionRow({ action, index, onRemove, onChange, status, e
               onClick={onRemove}
               className="grid size-8 place-items-center rounded-full text-ink-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
             >
-              ✕
+              <X className="size-4" />
             </button>
           </div>
         )}
@@ -126,7 +118,7 @@ export default function ActionRow({ action, index, onRemove, onChange, status, e
             exit={{ height: 0, opacity: 0 }}
             className="overflow-hidden"
           >
-            <div className="grid gap-2 px-2.5 pb-3 pl-15">
+            <div className="grid gap-2 px-2.5 pb-3 pl-[3.75rem]">
               {fields.map(([key, label, kind]) => (
                 <label key={key} className="grid gap-1 text-xs font-medium text-ink-500">
                   {label}

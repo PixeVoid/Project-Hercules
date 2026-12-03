@@ -1,18 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { format, isToday, endOfDay } from 'date-fns';
+import { format, isToday, endOfDay, startOfDay } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Bell, CalendarDays, Flag, Sun, Volume2, X, Timer, CalendarPlus, Trash2 } from 'lucide-react';
 import { db } from '../db.js';
 import { askBrief } from '../agent.js';
-import { when } from '../toolMeta.js';
+import { when, TINT } from '../toolMeta.js';
 import { downloadIcs } from '../tools/calendar.js';
 import { Check } from './ListsView.jsx';
-
-const PRIO = {
-  high: 'bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300',
-  medium: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
-  low: 'bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-ink-400',
-};
 
 export function speak(text) {
   if (!('speechSynthesis' in window) || !text) return;
@@ -31,35 +26,75 @@ function Countdown({ endsAt }) {
     return () => clearInterval(t);
   }, []);
   const s = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
-  return <span className="font-mono text-lg font-bold tabular-nums">{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</span>;
+  return <span className="font-semibold tabular-nums">{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`}</span>;
 }
 
-function Section({ title, count, children }) {
+/** Semicircle of rounded segments, filled orange up to `value` of `total`. */
+function ProgressArc({ done, total, children }) {
+  const N = 10;
+  const filled = total ? Math.round((done / total) * N) : 0;
+  const R = 104;
   return (
-    <section className="card p-4">
-      <header className="mb-1 flex items-baseline justify-between">
-        <h3 className="text-[11px] font-bold tracking-widest text-ink-400 uppercase">{title}</h3>
-        {count != null && <span className="text-xs text-ink-400">{count}</span>}
-      </header>
-      {children}
-    </section>
+    <div className="relative mx-auto w-full max-w-[300px]">
+      <svg viewBox="0 0 300 175" className="w-full overflow-visible" role="img" aria-label={`${done} of ${total} done`}>
+        {Array.from({ length: N }, (_, i) => {
+          const a = 180 + (i + 0.5) * (180 / N);
+          const on = i < filled;
+          return (
+            <g key={i} transform={`translate(150 150) rotate(${a}) translate(${R} 0)`}>
+              <motion.rect
+                x={-19}
+                y={-15}
+                width={38}
+                height={30}
+                rx={11}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.04, type: 'spring', stiffness: 300, damping: 20 }}
+                className={on ? 'fill-brand-400' : 'fill-ink-200/70 dark:fill-white/10'}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <div className="absolute inset-x-0 top-[52%] grid justify-items-center text-center">{children}</div>
+    </div>
   );
 }
 
-export default function TodayView() {
+function Row({ icon: I, tint = 'orange', title, sub, right, faded }) {
+  return (
+    <div className={`flex items-center gap-3 py-2 ${faded ? 'opacity-50' : ''}`}>
+      <span className={`grid size-11 shrink-0 place-items-center rounded-2xl ${TINT[tint]}`}>
+        <I className="size-5" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[15px] font-semibold">{title}</p>
+        {sub && <p className="truncate text-sm text-ink-500 dark:text-ink-400">{sub}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+const del = 'grid size-8 place-items-center rounded-full text-ink-300 hover:bg-ink-100 hover:text-red-500 dark:hover:bg-white/10';
+
+export default function Dashboard({ children }) {
   const [brief, setBrief] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const data = useLiveQuery(async () => {
     const now = Date.now();
+    const sod = startOfDay(new Date()).getTime();
     const eod = endOfDay(new Date()).getTime();
-    const reminders = (await db.reminders.toArray()).filter((r) => !r.fired || Date.parse(r.at) > now - 3600000).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-    const events = (await db.events.toArray()).filter((e) => Date.parse(e.end) > now).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+    const allR = (await db.reminders.toArray()).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const reminders = allR.filter((r) => Date.parse(r.at) >= sod || !r.fired);
+    const events = (await db.events.toArray()).filter((e) => Date.parse(e.end) > sod).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
     const tasks = (await db.tasks.toArray()).sort(
-      (a, b) => a.done - b.done || ({ high: 0, medium: 1, low: 2 }[a.priority] ?? 1) - ({ high: 0, medium: 1, low: 2 }[b.priority] ?? 1) || (Date.parse(a.due || '9999') - Date.parse(b.due || '9999')),
+      (a, b) => a.done - b.done || ({ high: 0, medium: 1, low: 2 }[a.priority] ?? 1) - ({ high: 0, medium: 1, low: 2 }[b.priority] ?? 1) || Date.parse(a.due || '9999') - Date.parse(b.due || '9999'),
     );
     const timers = await db.timers.filter((t) => !t.done).toArray();
-    return { reminders, events, tasks, timers, eod };
+    return { reminders, events, tasks, timers, now, eod, sod };
   });
 
   const myDay = async () => {
@@ -80,44 +115,51 @@ export default function TodayView() {
   };
 
   if (!data) return null;
-  const { reminders, events, tasks, timers } = data;
-  const openTasks = tasks.filter((t) => !t.done);
+  const { reminders, events, tasks, timers, now, eod } = data;
+  const todayR = reminders.filter((r) => Date.parse(r.at) <= eod);
+  const todayE = events.filter((e) => Date.parse(e.start) <= eod);
+  const total = todayR.length + todayE.length + tasks.length;
+  const done = todayR.filter((r) => r.fired).length + todayE.filter((e) => Date.parse(e.end) < now).length + tasks.filter((t) => t.done).length;
+  const laterR = reminders.filter((r) => Date.parse(r.at) > eod);
+  const laterE = events.filter((e) => Date.parse(e.start) > eod);
 
   return (
-    <div className="grid gap-4 pt-2 pb-4">
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-sm font-medium text-ink-400">{format(new Date(), 'EEEE, d MMMM')}</p>
-          <h2 className="text-2xl font-bold tracking-tight">Today</h2>
-        </div>
-        <button type="button" className="btn-primary" onClick={myDay} disabled={loading}>
-          {loading ? 'Thinking…' : '☀️ My day'}
-        </button>
-      </div>
+    <div className="grid grid-cols-1 gap-4 pb-4">
+      <ProgressArc done={done} total={total}>
+        <Sun className="size-4 text-brand-600" />
+        <p className="mt-1 text-xs font-medium text-ink-500">{format(new Date(), 'd MMM')}</p>
+        <p className="text-4xl leading-none font-bold tracking-tight">
+          {done}
+          <span className="text-2xl text-ink-400">/{total}</span>
+        </p>
+        <p className="mt-1 text-xs font-semibold text-brand-600">{total ? (done === total ? 'All clear' : `${total - done} left today`) : 'Nothing planned'}</p>
+      </ProgressArc>
+
+      {total === 0 && children}
+
+      <button type="button" onClick={myDay} disabled={loading} className="btn-ghost -mt-1 justify-self-center gap-2 py-2.5">
+        <Sun className="size-4 text-brand-600" />
+        {loading ? 'Thinking…' : 'Read me my day'}
+      </button>
 
       <AnimatePresence>
         {(brief || loading) && (
-          <motion.section
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 to-brand-700 p-4 text-white shadow-lg shadow-brand-500/30"
-          >
+          <motion.section initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative overflow-hidden rounded-[28px] bg-ink-800 p-5 text-white shadow-[0_14px_30px_-14px_rgba(0,0,0,.6)]">
             {loading ? (
               <div className="grid gap-2">
-                <div className="h-3 w-3/4 rounded bg-white/30" />
-                <div className="h-3 w-full rounded bg-white/30" />
-                <div className="h-3 w-2/3 rounded bg-white/30" />
-                <div className="shimmer absolute inset-0" />
+                <div className="h-3 w-3/4 rounded bg-white/15" />
+                <div className="h-3 w-full rounded bg-white/15" />
+                <div className="h-3 w-2/3 rounded bg-white/15" />
+                <div className="shimmer absolute inset-0 opacity-30" />
               </div>
             ) : (
               <>
-                <p className="leading-relaxed font-medium">{brief}</p>
+                <p className="leading-relaxed">{brief}</p>
                 <div className="mt-3 flex gap-2">
-                  <button type="button" className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold" onClick={() => speak(brief)}>
-                    🔊 Read again
+                  <button type="button" className="inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-3.5 py-1.5 text-xs font-bold text-ink-900" onClick={() => speak(brief)}>
+                    <Volume2 className="size-3.5" /> Read again
                   </button>
-                  <button type="button" className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold" onClick={() => (speechSynthesis.cancel(), setBrief(null))}>
+                  <button type="button" className="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold" onClick={() => (speechSynthesis.cancel(), setBrief(null))}>
                     Close
                   </button>
                 </div>
@@ -128,74 +170,110 @@ export default function TodayView() {
       </AnimatePresence>
 
       {timers.length > 0 && (
-        <Section title="Timers">
+        <section className="card px-4 py-2">
           {timers.map((t) => (
-            <div key={t.id} className="flex items-center gap-3 py-1.5">
-              <span className="text-lg">⏱️</span>
-              <span className="flex-1 font-medium">{t.label || `${t.minutes} min timer`}</span>
-              <Countdown endsAt={t.endsAt} />
-              <button type="button" aria-label="Cancel timer" className="px-1 text-ink-300 hover:text-red-500" onClick={() => db.timers.delete(t.id)}>
-                ✕
-              </button>
-            </div>
+            <Row
+              key={t.id}
+              icon={Timer}
+              title={t.label || `${t.minutes} min timer`}
+              sub="Running"
+              right={
+                <>
+                  <Countdown endsAt={t.endsAt} />
+                  <button type="button" aria-label="Cancel timer" className={del} onClick={() => db.timers.delete(t.id)}>
+                    <X className="size-4" />
+                  </button>
+                </>
+              }
+            />
           ))}
-        </Section>
+        </section>
       )}
 
-      <Section title="Reminders" count={reminders.filter((r) => !r.fired).length || null}>
-        {!reminders.length && <p className="py-1 text-sm text-ink-400">No reminders. Try “remind me in 1 minute to stretch”.</p>}
-        {reminders.map((r) => (
-          <div key={r.id} className={`flex items-center gap-3 py-1.5 ${r.fired ? 'opacity-50' : ''}`}>
-            <span className="text-lg">{r.fired ? '🔔' : '⏰'}</span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{r.text}</p>
-              <p className="text-xs text-ink-500 dark:text-ink-400">{r.fired ? 'Fired · ' : ''}{when(r.at)}</p>
-            </div>
-            <button type="button" aria-label="Delete reminder" className="px-1 text-ink-300 hover:text-red-500" onClick={() => db.reminders.delete(r.id)}>
-              ✕
-            </button>
-          </div>
+      <SectionTitle title="Today" count={todayR.length + todayE.length} />
+      <div className="grid grid-cols-1 gap-2.5">
+        {!todayR.length && !todayE.length && <p className="card px-4 py-4 text-sm text-ink-500">Nothing scheduled. Tap the mic and say something.</p>}
+        {todayE.map((e) => (
+          <section key={`e${e.id}`} className="card px-4 py-1.5">
+            <Row
+              icon={CalendarDays}
+              tint="rose"
+              title={e.title}
+              sub={`${format(new Date(e.start), 'h:mm a')}${e.location ? ` · ${e.location}` : ''}`}
+              right={
+                <>
+                  <button type="button" aria-label="Add to calendar" className={del} onClick={() => downloadIcs(e)}>
+                    <CalendarPlus className="size-4" />
+                  </button>
+                  <button type="button" aria-label="Delete event" className={del} onClick={() => db.events.delete(e.id)}>
+                    <Trash2 className="size-4" />
+                  </button>
+                </>
+              }
+            />
+          </section>
         ))}
-      </Section>
-
-      <Section title="Upcoming events" count={events.length || null}>
-        {!events.length && <p className="py-1 text-sm text-ink-400">Nothing on the calendar.</p>}
-        {events.map((e) => (
-          <div key={e.id} className="flex items-center gap-3 py-1.5">
-            <div className="grid w-11 shrink-0 place-items-center rounded-xl bg-violet-100 py-1 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300">
-              <span className="text-[10px] font-bold uppercase">{format(new Date(e.start), 'EEE')}</span>
-              <span className="text-base leading-none font-bold">{format(new Date(e.start), 'd')}</span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{e.title}</p>
-              <p className="truncate text-xs text-ink-500 dark:text-ink-400">
-                {format(new Date(e.start), 'h:mm a')}
-                {e.location ? ` · ${e.location}` : ''}
-              </p>
-            </div>
-            <button type="button" aria-label="Add to calendar" className="btn-ghost px-2.5 py-1 text-xs" onClick={() => downloadIcs(e)}>
-              📅
-            </button>
-          </div>
+        {todayR.map((r) => (
+          <section key={`r${r.id}`} className="card px-4 py-1.5">
+            <Row
+              icon={Bell}
+              title={r.text}
+              sub={`${r.fired ? 'Done · ' : ''}${when(r.at)}`}
+              faded={!!r.fired}
+              right={
+                <button type="button" aria-label="Delete reminder" className={del} onClick={() => db.reminders.delete(r.id)}>
+                  <Trash2 className="size-4" />
+                </button>
+              }
+            />
+          </section>
         ))}
-      </Section>
+      </div>
 
-      <Section title="Tasks" count={openTasks.length || null}>
-        {!tasks.length && <p className="py-1 text-sm text-ink-400">No tasks. Try “I need to finish the report by Thursday, it’s urgent”.</p>}
+      <SectionTitle title="Tasks" count={tasks.filter((t) => !t.done).length} />
+      <div className="grid grid-cols-1 gap-2.5">
+        {!tasks.length && <p className="card px-4 py-4 text-sm text-ink-500">No tasks yet. Try “I need to finish the report by Thursday, it’s urgent”.</p>}
         {tasks.map((t) => (
-          <div key={t.id} className="flex items-center gap-3 py-1.5">
+          <section key={t.id} className="card flex items-center gap-3 px-4 py-3.5">
             <Check done={!!t.done} onClick={() => db.tasks.update(t.id, { done: t.done ? 0 : 1 })} />
             <div className="min-w-0 flex-1">
-              <p className={`truncate font-medium ${t.done ? 'text-ink-400 line-through' : ''}`}>{t.title}</p>
-              {t.due && <p className="text-xs text-ink-500 dark:text-ink-400">Due {when(t.due)}</p>}
+              <p className={`truncate text-[15px] font-semibold ${t.done ? 'text-ink-400 line-through' : ''}`}>{t.title}</p>
+              {t.due && <p className="text-sm text-ink-500 dark:text-ink-400">Due {when(t.due)}</p>}
             </div>
-            {!t.done && <span className={`chip ${PRIO[t.priority] || PRIO.medium}`}>{t.priority}</span>}
-            <button type="button" aria-label="Delete task" className="px-1 text-ink-300 hover:text-red-500" onClick={() => db.tasks.delete(t.id)}>
-              ✕
+            {!t.done && t.priority === 'high' && (
+              <span className="chip bg-brand-100 text-brand-700">
+                <Flag className="size-3" /> urgent
+              </span>
+            )}
+            <button type="button" aria-label="Delete task" className={del} onClick={() => db.tasks.delete(t.id)}>
+              <Trash2 className="size-4" />
             </button>
-          </div>
+          </section>
         ))}
-      </Section>
+      </div>
+
+      {(laterR.length > 0 || laterE.length > 0) && (
+        <>
+          <SectionTitle title="Coming up" count={laterR.length + laterE.length} />
+          <section className="card px-4 py-1.5">
+            {laterE.map((e) => (
+              <Row key={`e${e.id}`} icon={CalendarDays} tint="rose" title={e.title} sub={`${when(e.start)}${e.location ? ` · ${e.location}` : ''}`} right={<button type="button" aria-label="Delete event" className={del} onClick={() => db.events.delete(e.id)}><Trash2 className="size-4" /></button>} />
+            ))}
+            {laterR.map((r) => (
+              <Row key={`r${r.id}`} icon={Bell} title={r.text} sub={when(r.at)} right={<button type="button" aria-label="Delete reminder" className={del} onClick={() => db.reminders.delete(r.id)}><Trash2 className="size-4" /></button>} />
+            ))}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SectionTitle({ title, count }) {
+  return (
+    <div className="mt-1 flex items-center justify-between px-1">
+      <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+      {count > 0 && <span className="grid min-w-6 place-items-center rounded-full bg-brand-400 px-1.5 text-xs font-bold text-white">{count}</span>}
     </div>
   );
 }
