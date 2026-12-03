@@ -243,8 +243,8 @@ export default function App() {
     mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
   }, []);
-  useLiquidGlass(navRef, { radius: wide ? 36 : 30, bezel: wide ? 40 : 30, scale: 120 }, [wide]);
-  useLiquidGlass(barRef, { radius: 999, bezel: 28, scale: 100 });
+  useLiquidGlass(navRef, { bezel: wide ? 44 : 30, scale: 190 }, [wide]);
+  useLiquidGlass(barRef, { bezel: 28, scale: 150 });
 
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';

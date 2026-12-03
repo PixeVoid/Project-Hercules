@@ -27,7 +27,7 @@ function Toggle({ on, onChange, label }) {
 
 export default function SettingsSheet({ settings, setSettings, onClose, notify }) {
   const sheetRef = useRef(null);
-  useLiquidGlass(sheetRef, { radius: 32, bezel: 46, scale: 110 });
+  useLiquidGlass(sheetRef, { bezel: 50, scale: 150 });
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const [confirmReset, setConfirmReset] = useState(false);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));

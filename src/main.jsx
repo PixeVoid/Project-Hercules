@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.jsx';
+import { autoGlass } from './liquidGlass.js';
 import '@fontsource-variable/dm-sans';
 import './index.css';
 
@@ -20,3 +21,10 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>,
 );
+
+// Cards and small buttons refract too (the big surfaces are attached in App/SettingsSheet).
+autoGlass([
+  ['.card', { bezel: 20, scale: 34 }],
+  ['.icon-btn', { bezel: 14, scale: 50 }],
+  ['.btn-ghost', { bezel: 14, scale: 40 }],
+]);

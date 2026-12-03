@@ -66,7 +66,7 @@ function buildMap(w, h, r, bezel) {
         ny *= Math.sign(py) || 1;
         const t = 1 - depth / bezel; // 1 at the rim, 0 at the inner edge of the bezel
         const mag = 1 - Math.sqrt(1 - t * t * t * t) ** 1; // squircle-ish profile: strong right at the rim
-        const k = Math.min(1, mag * 2.4 + t * 0.35);
+        const k = Math.min(1, mag * 3 + t * 0.5);
         dx = -nx * k;
         dy = -ny * k;
       }
@@ -96,47 +96,100 @@ function filterMarkup(id, w, h, url, scale) {
   );
 }
 
+// ---- shared filters (same size + radius = same filter) ----
+const cache = new Map(); // key -> { id, refs, node }
 let uid = 0;
 
-/**
- * Attach refracting glass to an element.
- * opts: { radius (px, match the CSS border radius), bezel (px), scale (displacement px), blur }
- */
-export function useLiquidGlass(ref, { radius = 24, bezel = 30, scale = 90, blur = 1 } = {}, deps = []) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !canRefract()) return;
+function acquire(w, h, radius, bezel, scale) {
+  const key = `${w}x${h}r${radius}b${bezel}s${scale}`;
+  let hit = cache.get(key);
+  if (!hit) {
     const id = `lg${++uid}`;
-    const defs = defsRoot();
-    const holder = document.createElementNS(NS, 'g');
-    holder.id = `${id}-g`;
-    defs.appendChild(holder);
-    let raf = 0;
-    let last = '';
-    const apply = () => {
-      const w = Math.round(el.offsetWidth);
-      const h = Math.round(el.offsetHeight);
-      if (!w || !h || `${w}x${h}` === last) return;
-      last = `${w}x${h}`;
-      const url = buildMap(w, h, radius, Math.min(bezel, w / 2, h / 2));
-      holder.innerHTML = filterMarkup(id, w, h, url, scale);
-      const f = `url(#${id}) blur(${blur}px) saturate(1.8) brightness(1.04) contrast(1.06)`;
-      el.style.webkitBackdropFilter = f;
-      el.style.backdropFilter = f;
-    };
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(apply);
-    });
-    ro.observe(el);
-    apply();
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-      holder.remove();
-      el.style.backdropFilter = '';
-      el.style.webkitBackdropFilter = '';
-    };
+    const node = document.createElementNS(NS, 'g');
+    node.innerHTML = filterMarkup(id, w, h, buildMap(w, h, radius, bezel), scale);
+    defsRoot().appendChild(node);
+    hit = { id, refs: 0, node, key };
+    cache.set(key, hit);
+  }
+  hit.refs++;
+  return hit;
+}
+function release(hit) {
+  if (!hit || --hit.refs > 0) return;
+  hit.node.remove();
+  cache.delete(hit.key);
+}
+
+/**
+ * Attach refracting glass to one element. Returns a detach function.
+ * opts: { bezel (px), scale (displacement px), blur }. The corner radius is read from CSS.
+ */
+export function attachGlass(el, { bezel = 30, scale = 90, blur = 1 } = {}) {
+  if (!canRefract()) return () => {};
+  let hit = null;
+  let raf = 0;
+  const apply = () => {
+    const w = Math.round(el.offsetWidth);
+    const h = Math.round(el.offsetHeight);
+    if (!w || !h || w > 1400 || h > 1400) return;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+    const next = acquire(w, h, Math.round(r), Math.round(Math.min(bezel, w / 2, h / 2)), scale);
+    release(hit);
+    hit = next;
+    const f = `url(#${hit.id}) blur(${blur}px) saturate(1.35) brightness(1.02) contrast(1.05)`;
+    el.style.webkitBackdropFilter = f;
+    el.style.backdropFilter = f;
+  };
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(apply);
+  });
+  ro.observe(el);
+  apply();
+  return () => {
+    ro.disconnect();
+    cancelAnimationFrame(raf);
+    release(hit);
+    el.style.backdropFilter = '';
+    el.style.webkitBackdropFilter = '';
+  };
+}
+
+/** Hook form for one element. */
+export function useLiquidGlass(ref, opts = {}, deps = []) {
+  useEffect(() => {
+    if (!ref.current) return;
+    return attachGlass(ref.current, opts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, radius, bezel, scale, blur, ...deps]);
+  }, [ref, opts.bezel, opts.scale, opts.blur, ...deps]);
+}
+
+/** Auto-attach glass to every element matching a selector, now and as the DOM changes. */
+export function autoGlass(rules) {
+  if (!canRefract()) return () => {};
+  const attached = new Map(); // el -> detach
+  const scan = () => {
+    for (const [sel, opts] of rules) {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (!attached.has(el)) attached.set(el, attachGlass(el, opts));
+      });
+    }
+    for (const [el, off] of attached) {
+      if (!el.isConnected) {
+        off();
+        attached.delete(el);
+      }
+    }
+  };
+  let t = 0;
+  const mo = new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(scan, 60);
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
+  scan();
+  return () => {
+    mo.disconnect();
+    attached.forEach((off) => off());
+  };
 }
