@@ -10,6 +10,15 @@ export const userName = () => localStorage.getItem('ttd-name') || 'Me';
 
 export { localIso };
 
+// Give follow-up edits a readable name ("Pay rent") instead of an id.
+function nameUpdates(actions, recent) {
+  return actions.map((a) => {
+    if (a.tool !== 'update_item') return a;
+    const r = recent.find((x) => x.type === a.args.item_type && x.id === a.args.item_id);
+    return r ? { ...a, args: { ...a.args, _name: r.text || r.title || r.item } } : a;
+  });
+}
+
 async function call(body) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 30000);
@@ -40,14 +49,16 @@ export async function askAgent(text) {
     mock: isMockForced(),
   };
   if (!navigator.onLine || body.mock) {
-    return { ...mockPlan(text, { now: body.now, recent, userName: body.userName }), fallbackReason: navigator.onLine ? null : 'offline' };
+    const p = mockPlan(text, { now: body.now, recent, userName: body.userName });
+    return { ...p, actions: nameUpdates(p.actions, recent), fallbackReason: navigator.onLine ? null : 'offline' };
   }
   try {
     const out = await call(body);
-    return { ...out, actions: (out.actions || []).map(validateAction).filter(Boolean) };
+    return { ...out, actions: nameUpdates((out.actions || []).map(validateAction).filter(Boolean), recent) };
   } catch (e) {
     console.warn('agent failed, using on-device planner', e);
-    return { ...mockPlan(text, { now: body.now, recent, userName: body.userName }), fallbackReason: 'error' };
+    const p = mockPlan(text, { now: body.now, recent, userName: body.userName });
+    return { ...p, actions: nameUpdates(p.actions, recent), fallbackReason: 'error' };
   }
 }
 

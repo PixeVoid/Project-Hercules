@@ -254,12 +254,13 @@ export function mockBrief(day = {}) {
   const r = day.reminders || [];
   const t = day.tasks || [];
   const e = day.events || [];
-  if (!r.length && !t.length && !e.length) return 'Your day is wide open. Nothing scheduled, no tasks due. Enjoy it!';
+  const next = (day.next || []).length ? ` Coming up: ${day.next.map((x) => `${x.text}, ${x.when}`).join('; ')}.` : '';
+  if (!r.length && !t.length && !e.length) return `Your day is wide open. Nothing scheduled, no tasks due.${next || ' Enjoy it!'}`;
   if (e.length) parts.push(`You have ${e.length} event${e.length > 1 ? 's' : ''}: ${e.map((x) => `${x.title} at ${x.time}`).join(', ')}.`);
   if (r.length) parts.push(`${r.length} reminder${r.length > 1 ? 's' : ''}: ${r.map((x) => `${x.text} at ${x.time}`).join(', ')}.`);
   if (t.length) {
     const high = t.filter((x) => x.priority === 'high');
     parts.push(`${t.length} open task${t.length > 1 ? 's' : ''}${high.length ? `, and ${high[0].title} is urgent` : ''}.`);
   }
-  return `Here's your day. ${parts.join(' ')}`;
+  return `Here's your day. ${parts.join(' ')}${next}`;
 }

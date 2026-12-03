@@ -71,6 +71,7 @@ export default function TodayView() {
       reminders: data.reminders.filter((r) => !r.fired && Date.parse(r.at) <= data.eod).map((r) => ({ text: r.text, time: t(r.at) })),
       events: data.events.filter((e) => isToday(new Date(e.start))).map((e) => ({ title: e.title, time: t(e.start), location: e.location })),
       tasks: data.tasks.filter((x) => !x.done).map((x) => ({ title: x.title, priority: x.priority, due: x.due ? when(x.due) : null })),
+      next: data.reminders.filter((r) => !r.fired && Date.parse(r.at) > data.eod).slice(0, 2).map((r) => ({ text: r.text, when: when(r.at) })),
     };
     const out = await askBrief(day);
     setBrief(out.summary);

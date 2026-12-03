@@ -50,7 +50,7 @@ export function describe({ tool, args = {} }) {
     case 'update_item': {
       const c = args.changes || {};
       const parts = Object.entries(c).map(([k, v]) => (/(datetime|due|start|end)/.test(k) ? `${k === 'datetime' ? 'time' : k} → ${when(v)}` : `${k} → ${v}`));
-      return { ...meta, title: `Change ${String(args.item_type).replace('_', ' ')} #${args.item_id}`, detail: parts.join(', ') };
+      return { ...meta, title: args._name ? `Change “${args._name}”` : `Change ${String(args.item_type).replace('_', ' ')} #${args.item_id}`, detail: parts.join(', ') };
     }
     case 'send_message':
       return { ...meta, title: args.text, detail: `${args.channel === 'whatsapp' ? 'WhatsApp' : 'SMS'}${args.to ? ` to ${args.to}` : ''}` };
