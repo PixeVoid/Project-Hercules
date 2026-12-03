@@ -221,18 +221,72 @@ body {
   padding: 2px;
 }
 
-/* When the WebGL glass is running it paints its own surface: drop the CSS glass on those elements. */
+/* When the WebGL glass is running it paints the refraction; the CSS tint, rim and shadow stay on top
+   so the surface is always visible. Only the CSS backdrop-filter is dropped to avoid double blur. */
 .lg-gl .lg-glass {
-  background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
 }
-.lg-gl .lg-glass::after {
-  display: none !important;
-}
-
 .lg-glass {
   position: absolute !important;
+}
+
+/* Layout for glass elements that live directly under #lg-root (full-width, centered column). */
+#lg-root {
+  --col: min(100vw, 28rem);
+  --edge: max(0px, calc((100% - var(--col)) / 2));
+}
+@media (min-width: 768px) {
+  #lg-root {
+    --col: 42rem;
+  }
+}
+@media (min-width: 1024px) {
+  #lg-root {
+    --col: 72.5rem;
+  }
+}
+.lg-bg {
+  background-color: #efe8df;
+  background-image:
+    radial-gradient(60% 40% at 15% 8%, rgba(249, 150, 90, 0.6) 0%, transparent 70%),
+    radial-gradient(55% 38% at 92% 30%, rgba(255, 195, 155, 0.75) 0%, transparent 70%),
+    radial-gradient(70% 45% at 30% 95%, rgba(246, 146, 90, 0.4) 0%, transparent 70%),
+    linear-gradient(180deg, #faf6f0 0%, #efe8df 100%);
+}
+.dark .lg-bg {
+  background-color: #1b1a18;
+  background-image: radial-gradient(60% 40% at 15% 8%, rgba(249, 162, 108, 0.22) 0%, transparent 70%);
+}
+.lg-edge-l {
+  left: calc(var(--edge) + 1.25rem);
+}
+.lg-edge-r {
+  right: calc(var(--edge) + 1.25rem);
+}
+.lg-bar {
+  left: calc(var(--edge) + 1.25rem);
+  right: calc(var(--edge) + 1.25rem);
+}
+.lg-nav {
+  left: calc(var(--edge) + 0.75rem);
+  right: calc(var(--edge) + 0.75rem);
+}
+@media (min-width: 1024px) {
+  .lg-edge-l {
+    left: calc(var(--edge) + 136px + 2.5rem);
+  }
+  .lg-edge-r {
+    right: calc(var(--edge) + 2rem + 2.5rem);
+  }
+  .lg-bar {
+    left: calc(var(--edge) + 136px);
+    right: calc(var(--edge) + 2rem);
+    margin-inline: auto;
+    max-width: 42rem;
+  }
+  .lg-nav {
+    left: calc(var(--edge) + 2rem);
+    right: auto;
+  }
 }

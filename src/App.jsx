@@ -55,6 +55,8 @@ export default function App() {
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const pendingAlerts = useLiveQuery(async () => (await db.reminders.filter((r) => !r.fired).count()) + (await db.timers.filter((t) => !t.done).count()), [], 0);
   const rootRef = useRef(null);
+  const leftBtnRef = useRef(null);
+  const rightBtnRef = useRef(null);
   const contentRef = useRef(null);
   const [gl, setGl] = useState(null); // null = starting, true = WebGL glass running, false = CSS/SVG fallback
   const navRef = useRef(null);
@@ -259,7 +261,7 @@ export default function App() {
       try {
         const c = document.createElement('canvas');
         if (!c.getContext('webgl2')) throw new Error('no webgl2');
-        inst = await LiquidGlass.init({ root: rootRef.current, glassElements: [navRef.current, barRef.current] });
+        inst = await LiquidGlass.init({ root: rootRef.current, glassElements: [navRef.current, barRef.current, leftBtnRef.current, rightBtnRef.current] });
         if (off) return inst.destroy();
         document.documentElement.classList.add('lg-gl');
         setGl(true);
@@ -288,8 +290,10 @@ export default function App() {
 
   useEffect(() => {
     if (gl !== true) return;
-    navRef.current.dataset.config = JSON.stringify({ cornerRadius: wide ? 36 : 30, zRadius: 28, refraction: 0.95, chromAberration: 0.16, edgeHighlight: 0.35, fresnel: 1.2, specular: 0.5, blurAmount: 0.08, shadowOpacity: 0.18, brightness: 0.04 });
-    barRef.current.dataset.config = JSON.stringify({ cornerRadius: 30, zRadius: 24, refraction: 0.9, chromAberration: 0.14, edgeHighlight: 0.35, fresnel: 1.1, specular: 0.45, blurAmount: 0.08, shadowOpacity: 0.16, brightness: 0.05 });
+    const base = { refraction: 1, chromAberration: 0.22, edgeHighlight: 0.5, fresnel: 1.5, specular: 0.9, blurAmount: 0.1, tintStrength: 0.12, shadowOpacity: 0.2, brightness: 0.08 };
+    navRef.current.dataset.config = JSON.stringify({ ...base, cornerRadius: wide ? 36 : 30, zRadius: 30 });
+    barRef.current.dataset.config = JSON.stringify({ ...base, cornerRadius: 30, zRadius: 26 });
+    for (const r of [leftBtnRef, rightBtnRef]) if (r.current) r.current.dataset.config = JSON.stringify({ ...base, cornerRadius: 16, zRadius: 16, button: true });
   }, [gl, wide]);
 
   const listening = speech.status === 'listening';
@@ -332,26 +336,17 @@ export default function App() {
   const lastIdx = messages.length - 1;
 
   return (
-    <div id="lg-root" ref={rootRef} className="relative mx-auto h-full max-w-md md:max-w-2xl lg:max-w-[1160px] lg:px-8">
-      <div ref={contentRef} className="absolute inset-0 flex flex-col pb-[150px] lg:pb-[100px] lg:pl-[128px]">
+    <div id="lg-root" ref={rootRef} className="relative h-full w-full overflow-hidden">
+      <div aria-hidden="true" className="lg-bg absolute inset-0" />
+      <div ref={contentRef} className="absolute inset-y-0 right-0 left-0 mx-auto flex w-full max-w-md flex-col pb-[150px] md:max-w-2xl lg:max-w-[1160px] lg:pr-8 lg:pb-[100px] lg:pl-[136px]">
         {/* Header */}
         <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
-          {tab !== 'home' || hasChat ? (
-            <button type="button" aria-label="Back to home" title="Back to home" className="icon-btn" onClick={() => (tab !== 'home' ? setTab('home') : newChat())}>
-              <ChevronLeft className="size-5" strokeWidth={2.4} />
-            </button>
-          ) : (
-            <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
-              {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-            </button>
-          )}
+          <span className="size-11" />
           <div className="text-center">
             <p className="text-[15px] font-bold tracking-tight">{titles[tab]}</p>
             {settings.mock && <p className="text-[10px] font-semibold tracking-wide text-ink-400 uppercase">mock mode</p>}
           </div>
-          <button type="button" aria-label="New chat" title="New chat" className="icon-btn" onClick={newChat}>
-            <SquarePen className="size-5" />
-          </button>
+          <span className="size-11" />
         </header>
 
         <AnimatePresence>
@@ -486,6 +481,20 @@ export default function App() {
 
       </div>
 
+      {/* Header buttons are direct children of #lg-root so the WebGL glass can render them */}
+      {tab !== 'home' || hasChat ? (
+        <button ref={leftBtnRef} type="button" aria-label="Back to home" title="Back to home" className="lg-glass icon-btn lg-edge-l top-[max(env(safe-area-inset-top),0.75rem)] lg:top-6" onClick={() => (tab !== 'home' ? setTab('home') : newChat())}>
+          <ChevronLeft className="size-5" strokeWidth={2.4} />
+        </button>
+      ) : (
+        <button ref={leftBtnRef} type="button" aria-label="Toggle theme" className="lg-glass icon-btn lg-edge-l top-[max(env(safe-area-inset-top),0.75rem)] lg:top-6" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
+          {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        </button>
+      )}
+      <button ref={rightBtnRef} type="button" aria-label="New chat" title="New chat" className="lg-glass icon-btn lg-edge-r top-[max(env(safe-area-inset-top),0.75rem)] lg:top-6" onClick={newChat}>
+        <SquarePen className="size-5" />
+      </button>
+
         {/* Command bar: text input, then the mic to its right (direct child of #lg-root for the WebGL glass) */}
           <form
             onSubmit={(e) => {
@@ -493,7 +502,7 @@ export default function App() {
               submit();
             }}
             ref={barRef}
-            className="lg-glass glass absolute inset-x-5 bottom-[88px] flex items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:inset-x-0 lg:bottom-6 lg:left-[128px] lg:mx-auto lg:max-w-2xl"
+            className="lg-glass glass lg-bar absolute bottom-[88px] flex items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:bottom-6"
           >
             {pendingSend ? (
               <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
@@ -545,7 +554,7 @@ export default function App() {
           </form>
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
-      <nav ref={navRef} className="lg-glass glass-clear absolute inset-x-3 bottom-2 rounded-[30px] px-2 py-2 lg:inset-x-auto lg:inset-y-0 lg:left-8 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-4">
+      <nav ref={navRef} className="lg-glass glass-clear lg-nav absolute bottom-2 rounded-[30px] px-2 py-2 lg:inset-y-0 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-4">
         <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-4 hidden size-12 rounded-[14px] lg:block" />
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {
