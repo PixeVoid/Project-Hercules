@@ -8,7 +8,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { WifiOff, X, ChevronLeft } from 'lucide-react';
 import { HomeIcon as Home, ListIcon as ListChecks, MicIcon as Mic, StopIcon as Square, PulseIcon as Activity, ChatIcon as MessagesSquare, GearIcon as Settings, MoonIcon as Moon, SunIcon as Sun, SendIcon as ArrowUp, HelpIcon as HelpCircle, ComposeIcon as SquarePen, BellIcon as Bell } from './components/Icons.jsx';
 import { useLiquidGlass } from './liquidGlass.js';
-import { LiquidGlass } from '@ybouane/liquidglass';
 import { db } from './db.js';
 import { describe, TINT } from './toolMeta.js';
 import HistoryView from './components/HistoryView.jsx';
@@ -58,7 +57,6 @@ export default function App() {
   const leftBtnRef = useRef(null);
   const rightBtnRef = useRef(null);
   const contentRef = useRef(null);
-  const [gl, setGl] = useState(null); // null = starting, true = WebGL glass running, false = CSS/SVG fallback
   const navRef = useRef(null);
   const barRef = useRef(null);
 
@@ -249,52 +247,9 @@ export default function App() {
     mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
   }, []);
-  useLiquidGlass(navRef, { bezel: wide ? 48 : 34, scale: 240, blur: 0, disabled: gl !== false }, [wide, gl]);
-  useLiquidGlass(barRef, { bezel: 28, scale: 150, disabled: gl !== false }, [gl]);
-
-  // WebGL liquid glass (ybouane/liquidglass): nav and command bar are direct children of #lg-root.
-  useEffect(() => {
-    let inst;
-    let off = false;
-    let mo;
-    (async () => {
-      try {
-        const c = document.createElement('canvas');
-        if (!c.getContext('webgl2')) throw new Error('no webgl2');
-        inst = await LiquidGlass.init({ root: rootRef.current, glassElements: [navRef.current, barRef.current, leftBtnRef.current, rightBtnRef.current] });
-        if (off) return inst.destroy();
-        document.documentElement.classList.add('lg-gl');
-        setGl(true);
-        let t = 0;
-        const bump = () => {
-          clearTimeout(t);
-          t = setTimeout(() => inst.markChanged(), 200);
-        };
-        mo = new MutationObserver(bump);
-        mo.observe(contentRef.current, { childList: true, subtree: true, characterData: true, attributes: true });
-        addEventListener('resize', bump);
-        inst._bump = bump;
-      } catch (e) {
-        console.warn('WebGL glass unavailable, using CSS glass:', e.message);
-        setGl(false);
-      }
-    })();
-    return () => {
-      off = true;
-      mo?.disconnect();
-      if (inst?._bump) removeEventListener('resize', inst._bump);
-      inst?.destroy();
-      document.documentElement.classList.remove('lg-gl');
-    };
-  }, []);
-
-  useEffect(() => {
-    if (gl !== true) return;
-    const base = { refraction: 1, chromAberration: 0.22, edgeHighlight: 0.5, fresnel: 1.5, specular: 0.9, blurAmount: 0.1, tintStrength: 0.12, shadowOpacity: 0.2, brightness: 0.08 };
-    navRef.current.dataset.config = JSON.stringify({ ...base, cornerRadius: wide ? 36 : 30, zRadius: 30 });
-    barRef.current.dataset.config = JSON.stringify({ ...base, cornerRadius: 30, zRadius: 26 });
-    for (const r of [leftBtnRef, rightBtnRef]) if (r.current) r.current.dataset.config = JSON.stringify({ ...base, cornerRadius: 16, zRadius: 16, button: true });
-  }, [gl, wide]);
+  // Live liquid-glass refraction (SVG backdrop-filter) on the nav and command bar.
+  useLiquidGlass(navRef, { bezel: wide ? 52 : 38, scale: 150, blur: 1 }, [wide]);
+  useLiquidGlass(barRef, { bezel: 30, scale: 110, blur: 3 });
 
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';
@@ -338,7 +293,7 @@ export default function App() {
   return (
     <div id="lg-root" ref={rootRef} className="relative h-full w-full overflow-hidden">
       <div aria-hidden="true" className="lg-bg absolute inset-0" />
-      <div ref={contentRef} className="absolute inset-y-0 right-0 left-0 mx-auto flex w-full max-w-md flex-col pb-[150px] md:max-w-2xl lg:max-w-[1160px] lg:pr-8 lg:pb-[100px] lg:pl-[136px]">
+      <div ref={contentRef} className="absolute inset-y-0 right-0 left-0 mx-auto flex w-full max-w-md flex-col md:max-w-2xl lg:max-w-[1160px] lg:pr-8 lg:pl-[136px]">
         {/* Header */}
         <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
           <span className="size-11" />
@@ -380,7 +335,7 @@ export default function App() {
         </AnimatePresence>
 
         {/* Main */}
-        <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-6 lg:px-10">
+        <main className="no-scrollbar flex-1 overflow-y-auto px-5 pb-[170px] lg:px-10 lg:pb-[110px]">
           {tab === 'home' && (
             <div className="grid grid-cols-1 gap-4">
               {!hasChat && (
@@ -555,7 +510,6 @@ export default function App() {
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
       <nav ref={navRef} className="lg-glass glass-clear lg-nav absolute bottom-2 rounded-[30px] px-2 py-2 lg:inset-y-0 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-4">
-        <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-4 hidden size-12 rounded-[14px] lg:block" />
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {
             const active = n.id === tab || (n.id === 'settings' && showSettings);
@@ -566,7 +520,7 @@ export default function App() {
                 aria-label={n.label}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => (n.id === 'settings' ? setShowSettings(true) : setTab(n.id))}
-                className={`relative flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-2 text-[10px] font-semibold transition-colors lg:w-full lg:py-3 ${active ? 'text-ink-900' : 'text-ink-600 hover:text-ink-900'}`}
+                className={`relative flex flex-col items-center gap-0.5 rounded-[22px] px-1 py-2 text-[10px] font-semibold transition-colors lg:w-full lg:py-3 ${active ? 'text-ink-900' : 'text-ink-600 hover:text-ink-900 dark:text-ink-200 dark:hover:text-white'}`}
               >
                 {active && (
                   <motion.span layoutId="navpill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 rounded-[22px] bg-white/65 shadow-[0_8px_20px_-8px_rgba(60,40,20,.4),inset_0_1.5px_0_#fff,inset_0_-1px_1px_rgba(120,90,60,.15)] ring-1 ring-white/80" />

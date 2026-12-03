@@ -58,6 +58,7 @@ export function useSpeech({ lang = 'en-IN', onFinal } = {}) {
     rec.maxAlternatives = 1;
     let sessionFinal = '';
     rec.onresult = (e) => {
+      if (recRef.current !== rec) return; // a stale session from before a stop/start
       let fin = '';
       let interim = '';
       for (let i = 0; i < e.results.length; i++) {
@@ -72,6 +73,7 @@ export function useSpeech({ lang = 'en-IN', onFinal } = {}) {
       armTimer(SILENCE_MS); // new speech: restart the silence countdown
     };
     rec.onerror = (e) => {
+      if (recRef.current !== rec) return;
       if (e.error === 'no-speech' || e.error === 'aborted') return; // onend restarts or finishes
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         setError('Microphone permission was blocked.');
@@ -84,10 +86,11 @@ export function useSpeech({ lang = 'en-IN', onFinal } = {}) {
       }
     };
     rec.onend = () => {
+      if (recRef.current !== rec) return;
       if (wantRef.current) {
         // The browser closed the session early: keep what we have and listen again.
         baseRef.current = [baseRef.current, sessionFinal].filter(Boolean).join(' ').trim();
-        setTimeout(begin, 120);
+        setTimeout(begin, 40);
       }
     };
     recRef.current = rec;

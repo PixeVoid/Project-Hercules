@@ -25,73 +25,89 @@ function defsRoot() {
   return svg.firstChild;
 }
 
-/** Displacement map: neutral grey (128) inside, bending vectors in the bezel at the rim. */
-function buildMap(w, h, r, bezel) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
-  const img = ctx.createImageData(w, h);
+/** Two images for one size: a displacement map (neutral grey inside, lens vectors at the rim)
+ *  and a specular layer (bright arcs on the top-left / bottom-right rim, white with alpha). */
+function buildMaps(w, h, r, bezel) {
+  const mk = () => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    return { c, ctx, img: ctx.createImageData(w, h) };
+  };
+  const D = mk();
+  const S = mk();
   const hx = w / 2;
   const hy = h / 2;
   const rr = Math.min(r, hx, hy);
+  const LX = -0.62;
+  const LY = -0.78;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const px = x + 0.5 - hx;
       const py = y + 0.5 - hy;
       const qx = Math.abs(px) - (hx - rr);
       const qy = Math.abs(py) - (hy - rr);
-      const ox = Math.max(qx, 0);
-      const oy = Math.max(qy, 0);
-      const dist = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rr; // <0 inside
-      const depth = -dist; // distance in from the edge
+      const dist = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr; // <0 inside
+      const depth = -dist;
+      let nx = 0;
+      let ny = 0;
+      if (qx > 0 && qy > 0) {
+        const l = Math.hypot(qx, qy) || 1;
+        nx = qx / l;
+        ny = qy / l;
+      } else if (qx > qy) nx = 1;
+      else ny = 1;
+      nx *= Math.sign(px) || 1;
+      ny *= Math.sign(py) || 1;
       let dx = 0;
       let dy = 0;
       if (depth >= 0 && depth < bezel) {
-        // outward normal
-        let nx;
-        let ny;
-        if (qx > 0 && qy > 0) {
-          const l = Math.hypot(qx, qy) || 1;
-          nx = qx / l;
-          ny = qy / l;
-        } else if (qx > qy) {
-          nx = 1;
-          ny = 0;
-        } else {
-          nx = 0;
-          ny = 1;
-        }
-        nx *= Math.sign(px) || 1;
-        ny *= Math.sign(py) || 1;
-        const t = 1 - depth / bezel; // 1 at the rim, 0 at the inner edge of the bezel
-        const mag = 1 - Math.sqrt(1 - t * t * t * t) ** 1; // squircle-ish profile: strong right at the rim
+        const t = 1 - depth / bezel;
+        const mag = 1 - Math.sqrt(1 - t * t * t * t);
         const k = Math.min(1, mag * 3 + t * 0.5);
         dx = -nx * k;
         dy = -ny * k;
       }
       const i = (y * w + x) * 4;
-      img.data[i] = 128 + dx * 127;
-      img.data[i + 1] = 128 + dy * 127;
-      img.data[i + 2] = 128;
-      img.data[i + 3] = 255;
+      D.img.data[i] = 128 + dx * 127;
+      D.img.data[i + 1] = 128 + dy * 127;
+      D.img.data[i + 2] = 128;
+      D.img.data[i + 3] = 255;
+      // specular: bright rim facing the light, a darker refracted edge on the far side, soft inner glow
+      let wa = 0;
+      let da = 0;
+      if (depth >= 0) {
+        const facing = nx * LX + ny * LY;
+        const rim = Math.exp(-depth / 1.6) * 0.95 + Math.exp(-depth / 9) * 0.22;
+        wa = Math.min(1, rim * (Math.max(0, facing) ** 1.4 + 0.5 * Math.max(0, -facing) ** 1.4 + 0.1));
+        da = Math.min(0.5, Math.exp(-depth / 2.4) * 0.5 * Math.max(0, -facing) ** 1.2);
+      }
+      const white = wa >= da;
+      S.img.data[i] = white ? 255 : 70;
+      S.img.data[i + 1] = white ? 255 : 45;
+      S.img.data[i + 2] = white ? 255 : 25;
+      S.img.data[i + 3] = Math.round((white ? wa : da) * 255);
     }
   }
-  ctx.putImageData(img, 0, 0);
-  return c.toDataURL();
+  D.ctx.putImageData(D.img, 0, 0);
+  S.ctx.putImageData(S.img, 0, 0);
+  return { map: D.c.toDataURL(), spec: S.c.toDataURL() };
 }
 
-function filterMarkup(id, w, h, url, scale) {
+function filterMarkup(id, w, h, maps, scale) {
   const ch = (s, m) =>
     `<feDisplacementMap in="SourceGraphic" in2="map" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="d${m}"/>` +
     `<feColorMatrix in="d${m}" type="matrix" values="${m === 'R' ? '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0' : m === 'G' ? '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0' : '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'}" result="c${m}"/>`;
   return (
     `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
-    `<feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
+    `<feImage href="${maps.map}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
     ch(scale * 1.0, 'R') +
     ch(scale * 0.82, 'G') +
     ch(scale * 0.64, 'B') +
-    `<feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/>` +
+    `<feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen" result="rgb"/>` +
+    `<feImage href="${maps.spec}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="spec"/>` +
+    `<feBlend in="spec" in2="rgb" mode="normal"/>` +
     `</filter>`
   );
 }
@@ -106,7 +122,7 @@ function acquire(w, h, radius, bezel, scale) {
   if (!hit) {
     const id = `lg${++uid}`;
     const node = document.createElementNS(NS, 'g');
-    node.innerHTML = filterMarkup(id, w, h, buildMap(w, h, radius, bezel), scale);
+    node.innerHTML = filterMarkup(id, w, h, buildMaps(w, h, radius, bezel), scale);
     defsRoot().appendChild(node);
     hit = { id, refs: 0, node, key };
     cache.set(key, hit);
@@ -136,7 +152,7 @@ export function attachGlass(el, { bezel = 30, scale = 90, blur = 1 } = {}) {
     const next = acquire(w, h, Math.round(r), Math.round(Math.min(bezel, w / 2, h / 2)), scale);
     release(hit);
     hit = next;
-    const f = `url(#${hit.id}) blur(${blur}px) saturate(1.35) brightness(1.02) contrast(1.05)`;
+    const f = `url(#${hit.id}) blur(${blur}px) saturate(1.5) brightness(1.03) contrast(1.06)`;
     el.style.webkitBackdropFilter = f;
     el.style.backdropFilter = f;
   };

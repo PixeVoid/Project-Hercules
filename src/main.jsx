@@ -22,9 +22,10 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 );
 
-// Cards and small buttons refract too (the big surfaces are attached in App/SettingsSheet).
+// Every glass surface gets live refraction (Chromium); others keep the frosted CSS blur.
 autoGlass([
-  ['.card', { bezel: 20, scale: 34 }],
-  ['.icon-btn', { bezel: 14, scale: 50 }],
-  ['.btn-ghost', { bezel: 14, scale: 40 }],
+  ['.card', { bezel: 24, scale: 46, blur: 1 }],
+  ['.icon-btn', { bezel: 18, scale: 80, blur: 1 }],
+  ['.btn-ghost', { bezel: 18, scale: 60, blur: 1 }],
+  ['.glass-dark', { bezel: 26, scale: 90, blur: 1 }],
 ]);
