@@ -66,7 +66,7 @@ function buildMap(w, h, r, bezel) {
         ny *= Math.sign(py) || 1;
         const t = 1 - depth / bezel; // 1 at the rim, 0 at the inner edge of the bezel
         const mag = 1 - Math.sqrt(1 - t * t * t * t) ** 1; // squircle-ish profile: strong right at the rim
-        const k = Math.min(1, mag * 1.6 + t * 0.15);
+        const k = Math.min(1, mag * 2.4 + t * 0.35);
         dx = -nx * k;
         dy = -ny * k;
       }
@@ -89,8 +89,8 @@ function filterMarkup(id, w, h, url, scale) {
     `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
     `<feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
     ch(scale * 1.0, 'R') +
-    ch(scale * 0.9, 'G') +
-    ch(scale * 0.8, 'B') +
+    ch(scale * 0.82, 'G') +
+    ch(scale * 0.64, 'B') +
     `<feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/>` +
     `</filter>`
   );
@@ -102,7 +102,7 @@ let uid = 0;
  * Attach refracting glass to an element.
  * opts: { radius (px, match the CSS border radius), bezel (px), scale (displacement px), blur }
  */
-export function useLiquidGlass(ref, { radius = 24, bezel = 22, scale = 46, blur = 3 } = {}, deps = []) {
+export function useLiquidGlass(ref, { radius = 24, bezel = 30, scale = 90, blur = 1 } = {}, deps = []) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !canRefract()) return;
@@ -120,7 +120,7 @@ export function useLiquidGlass(ref, { radius = 24, bezel = 22, scale = 46, blur 
       last = `${w}x${h}`;
       const url = buildMap(w, h, radius, Math.min(bezel, w / 2, h / 2));
       holder.innerHTML = filterMarkup(id, w, h, url, scale);
-      const f = `url(#${id}) blur(${blur}px) saturate(1.9) brightness(1.06)`;
+      const f = `url(#${id}) blur(${blur}px) saturate(1.8) brightness(1.04) contrast(1.06)`;
       el.style.webkitBackdropFilter = f;
       el.style.backdropFilter = f;
     };

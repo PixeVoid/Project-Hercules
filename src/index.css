@@ -49,6 +49,7 @@ body {
     linear-gradient(180deg, #faf6f0 0%, #efe8df 100%);
   background-attachment: fixed;
   @apply text-ink-900 antialiased;
+  position: relative;
   overscroll-behavior-y: none;
 }
 .dark body {
@@ -57,6 +58,24 @@ body {
     radial-gradient(60% 40% at 15% 8%, rgba(249, 162, 108, 0.22) 0%, transparent 70%),
     radial-gradient(55% 38% at 92% 35%, rgba(246, 146, 90, 0.14) 0%, transparent 70%);
   @apply text-ink-50;
+}
+
+/* Crisp shapes behind everything: glass has real edges to bend. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 30%, #f6925a 0 7rem, transparent calc(7rem + 1px)),
+    radial-gradient(circle at 92% 62%, #ffc59b 0 9rem, transparent calc(9rem + 1px)),
+    radial-gradient(circle at 78% 10%, #f07c45 0 4rem, transparent calc(4rem + 1px)),
+    radial-gradient(circle at 30% 92%, #ffb07a 0 6rem, transparent calc(6rem + 1px));
+  opacity: 0.8;
+}
+.dark body::before {
+  opacity: 0.35;
 }
 
 /* ---- Liquid glass ---- */
@@ -82,8 +101,9 @@ body {
   backdrop-filter: blur(24px) saturate(1.6);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 2px 0 0 rgba(255, 255, 255, 0.18),
+    inset -2px 0 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 1px rgba(255, 255, 255, 0.1),
     inset 0 0 22px rgba(255, 255, 255, 0.08),
     0 18px 40px -14px rgba(0, 0, 0, 0.55);
