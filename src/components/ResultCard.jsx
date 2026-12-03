@@ -25,11 +25,11 @@ export default function ResultCard({ actions, outcomes, onDone }) {
         {outcomes.map((o, i) => {
           const d = describe(actions[i]);
           return (
-            <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.12 }} className="flex items-center gap-3 rounded-2xl p-2.5">
+            <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.12 }} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl p-2.5">
               <div className={`grid size-11 shrink-0 place-items-center rounded-2xl ${TINT[d.tint] || TINT.sand}`}>
                 {o.ok ? <d.icon className="size-5" /> : <AlertCircle className="size-5 text-red-600" />}
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-32">
                 <p className="truncate text-[15px] font-semibold">{d.title}</p>
                 <p className={`truncate text-sm ${o.ok ? 'text-ink-500 dark:text-ink-400' : 'text-red-600'}`}>{o.ok ? o.note || d.detail : o.error}</p>
               </div>

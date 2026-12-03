@@ -19,7 +19,8 @@ import ListsView from './components/ListsView.jsx';
 import Dashboard, { speak } from './components/TodayView.jsx';
 import SettingsSheet from './components/SettingsSheet.jsx';
 
-const LINK_TOOLS = new Set(['draft_email', 'send_message', 'open_maps', 'add_calendar_event']);
+// Calendar files are not auto-opened: a download per approve is noisy, so it has its own button.
+const LINK_TOOLS = new Set(['draft_email', 'send_message', 'open_maps']);
 let keySeq = 0;
 const withKeys = (actions) => actions.map((a) => ({ ...a, _key: ++keySeq }));
 const stripKeys = (actions) => actions.map(({ _key, ...a }) => a);
@@ -50,6 +51,8 @@ export default function App() {
   const [clarify, setClarify] = useState(null); // { original, question }
   const [pendingSend, setPendingSend] = useState(null); // auto-send countdown
   const inputRef = useRef(null);
+  const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
+  const pendingAlerts = useLiveQuery(async () => (await db.reminders.filter((r) => !r.fired).count()) + (await db.timers.filter((t) => !t.done).count()), [], 0);
   const navRef = useRef(null);
   const barRef = useRef(null);
 
@@ -193,8 +196,16 @@ export default function App() {
   const approve = async () => {
     const actions = stripKeys(turn.actions);
     const needsNotif = actions.some((a) => a.tool === 'create_reminder' || a.tool === 'set_timer');
-    const askingPerm = needsNotif && 'Notification' in window && Notification.permission === 'default';
-    if (needsNotif) ensureNotificationPermission();
+    let askingPerm = false;
+    if (needsNotif) {
+      // Ask (or re-explain) every time a reminder/timer needs notifications and they aren't on yet.
+      askingPerm = 'Notification' in window && Notification.permission === 'default';
+      const p = await ensureNotificationPermission();
+      setPerm(p);
+      if (p === 'denied') notify('Notifications are blocked, so reminders will only show inside the app.');
+      if (p === 'granted' && askingPerm) notify('Notifications on. Reminders will alert you.');
+      askingPerm = false;
+    }
     setPhase('running');
     const { outcomes } = await runPlan(turn.transcript, actions);
     navigator.vibrate?.(30);
@@ -303,6 +314,26 @@ export default function App() {
               <p className="mx-5 mb-2 flex items-center gap-2 rounded-2xl bg-brand-100 px-3.5 py-2.5 text-xs font-medium text-brand-700 lg:mx-10">
                 <WifiOff className="size-4 shrink-0" /> Offline. Can’t reach the AI agent, so I’ll plan on-device. Lists, tasks and reminders still work.
               </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {pendingAlerts > 0 && perm !== 'granted' && perm !== 'unsupported' && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="glass mx-5 mb-2 flex items-center gap-3 rounded-2xl p-3 lg:mx-10">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700">
+                  <Bell className="size-5" />
+                </span>
+                <p className="min-w-0 flex-1 text-xs leading-snug font-medium text-ink-600">
+                  {perm === 'denied' ? 'Notifications are blocked. Allow them in your browser or site settings so reminders can alert you.' : 'Turn on notifications so reminders can alert you, even when this tab is in the background.'}
+                </p>
+                {perm !== 'denied' && (
+                  <button type="button" className="btn-primary shrink-0 px-3.5 py-2 text-xs" onClick={async () => setPerm(await ensureNotificationPermission())}>
+                    Allow
+                  </button>
+                )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
