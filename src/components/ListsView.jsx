@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check as CheckIcon, X, Plus, ShoppingBasket } from 'lucide-react';
+import { Check as CheckIcon, X, Plus } from 'lucide-react';
+import { BasketIcon as ShoppingBasket } from './Icons.jsx';
 import { db } from '../db.js';
 import { listIcon } from '../toolMeta.js';
 

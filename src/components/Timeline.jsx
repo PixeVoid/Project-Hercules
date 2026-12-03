@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatDistanceToNow } from 'date-fns';
 import { motion } from 'framer-motion';
-import { History, ArrowUpRight, Undo2 } from 'lucide-react';
+import { ArrowUpRight, Undo2 } from 'lucide-react';
+import { PulseIcon as History } from './Icons.jsx';
 import { db } from '../db.js';
 import { describe, TINT } from '../toolMeta.js';
 import { canUndo, openLink, undoEntry } from '../executor.js';

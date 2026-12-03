@@ -5,7 +5,9 @@ import { runPlan, openLink } from './executor.js';
 import { useSpeech } from './hooks/useSpeech.js';
 import { useReminders, ensureNotificationPermission } from './hooks/useReminders.js';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Home, ListChecks, Mic, Square, Activity, MessagesSquare, Settings, Moon, Sun, ArrowUp, WifiOff, HelpCircle, SquarePen, X, Bell } from 'lucide-react';
+import { WifiOff, X } from 'lucide-react';
+import { HomeIcon as Home, ListIcon as ListChecks, MicIcon as Mic, StopIcon as Square, PulseIcon as Activity, ChatIcon as MessagesSquare, GearIcon as Settings, MoonIcon as Moon, SunIcon as Sun, SendIcon as ArrowUp, HelpIcon as HelpCircle, ComposeIcon as SquarePen, BellIcon as Bell } from './components/Icons.jsx';
+import { useLiquidGlass } from './liquidGlass.js';
 import { db } from './db.js';
 import { describe, TINT } from './toolMeta.js';
 import HistoryView from './components/HistoryView.jsx';
@@ -48,6 +50,8 @@ export default function App() {
   const [clarify, setClarify] = useState(null); // { original, question }
   const [pendingSend, setPendingSend] = useState(null); // auto-send countdown
   const inputRef = useRef(null);
+  const navRef = useRef(null);
+  const barRef = useRef(null);
 
   // Saved conversations (IndexedDB). chatId null = a new chat that is created on the first message.
   const [chatId, setChatId] = useState(null);
@@ -221,6 +225,16 @@ export default function App() {
     return () => removeEventListener('keydown', onKey);
   }, []);
 
+  const [wide, setWide] = useState(() => matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1024px)');
+    const f = () => setWide(mq.matches);
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, []);
+  useLiquidGlass(navRef, { radius: wide ? 36 : 30, bezel: 20, scale: 52 }, [wide]);
+  useLiquidGlass(barRef, { radius: 999, bezel: 20, scale: 44 });
+
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';
   const hasChat = messages.length > 0 || !!turn;
@@ -261,8 +275,8 @@ export default function App() {
   const lastIdx = messages.length - 1;
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col md:max-w-2xl lg:max-w-none lg:flex-row">
-      <div className="flex min-h-0 flex-1 flex-col lg:mx-auto lg:w-full lg:max-w-6xl">
+    <div className="mx-auto flex h-full max-w-md flex-col md:max-w-2xl lg:max-w-[1160px] lg:flex-row lg:gap-8 lg:px-8">
+      <div className="flex min-h-0 flex-1 flex-col">
         {/* Header */}
         <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
           <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
@@ -394,7 +408,8 @@ export default function App() {
               e.preventDefault();
               submit();
             }}
-            className="glass glass-refract mx-auto flex w-full items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:max-w-2xl"
+            ref={barRef}
+            className="glass mx-auto flex w-full items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:max-w-2xl"
           >
             {pendingSend ? (
               <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
@@ -448,7 +463,7 @@ export default function App() {
       </div>
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
-      <nav className="safe-bottom glass-dark glass-refract relative mx-3 mb-2 rounded-[30px] px-2 py-2 lg:order-first lg:m-4 lg:flex lg:w-24 lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-6">
+      <nav ref={navRef} className="safe-bottom glass-dark relative mx-3 mb-2 rounded-[30px] px-2 py-2 lg:order-first lg:m-0 lg:flex lg:w-[88px] lg:flex-none lg:flex-col lg:justify-start lg:self-center lg:rounded-[36px] lg:px-2 lg:py-6">
         <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-6 hidden size-11 rounded-2xl lg:block" />
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {

@@ -1,4 +1,4 @@
-import { Bell, CheckCircle2, ShoppingBasket, Mail, CalendarDays, Pencil, MessageCircle, Timer, MapPin, CircleHelp, Sun, Luggage, Gift, NotebookPen } from 'lucide-react';
+import { BellIcon as Bell, CheckCircleIcon as CheckCircle2, BasketIcon as ShoppingBasket, MailIcon as Mail, CalendarIcon as CalendarDays, PencilIcon as Pencil, ChatIcon as MessageCircle, TimerIcon as Timer, PinIcon as MapPin, HelpIcon as CircleHelp, SunIcon as Sun, SuitcaseIcon as Luggage, GiftIcon as Gift, NoteIcon as NotebookPen } from './components/Icons.jsx';
 import { format, isToday, isTomorrow, differenceInCalendarDays } from 'date-fns';
 
 export function when(iso) {

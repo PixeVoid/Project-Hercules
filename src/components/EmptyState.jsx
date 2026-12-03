@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Home, Droplets, Coffee, Luggage } from 'lucide-react';
+import { HomeIcon as Home, WaterIcon as Droplets, CupIcon as Coffee, SuitcaseIcon as Luggage } from './Icons.jsx';
 
 export const EXAMPLES = [
   { icon: Home, text: "Remind me to pay rent Friday at 10am, email my landlord that it's coming, and add milk and eggs to groceries" },

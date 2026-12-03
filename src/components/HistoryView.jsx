@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatDistanceToNow } from 'date-fns';
-import { MessagesSquare, Trash2, SquarePen, ChevronRight } from 'lucide-react';
+import { Trash2, ChevronRight } from 'lucide-react';
+import { ChatIcon as MessagesSquare, ComposeIcon as SquarePen } from './Icons.jsx';
 import { db } from '../db.js';
 
 export default function HistoryView({ currentId, onOpen, onNew }) {

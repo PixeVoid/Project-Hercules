@@ -41,9 +41,11 @@ body,
 body {
   background-color: #efe8df;
   background-image:
-    radial-gradient(60% 40% at 15% 8%, rgba(249, 162, 108, 0.55) 0%, transparent 70%),
-    radial-gradient(55% 38% at 92% 30%, rgba(255, 207, 170, 0.7) 0%, transparent 70%),
-    radial-gradient(70% 45% at 30% 95%, rgba(246, 146, 90, 0.35) 0%, transparent 70%),
+    radial-gradient(60% 40% at 15% 8%, rgba(249, 150, 90, 0.7) 0%, transparent 70%),
+    radial-gradient(55% 38% at 92% 30%, rgba(255, 190, 150, 0.8) 0%, transparent 70%),
+    radial-gradient(40% 30% at 12% 62%, rgba(240, 120, 70, 0.55) 0%, transparent 70%),
+    radial-gradient(45% 28% at 50% 100%, rgba(246, 146, 90, 0.5) 0%, transparent 70%),
+    radial-gradient(25% 18% at 62% 40%, rgba(255, 214, 180, 0.9) 0%, transparent 70%),
     linear-gradient(180deg, #faf6f0 0%, #efe8df 100%);
   background-attachment: fixed;
   @apply text-ink-900 antialiased;
@@ -75,14 +77,16 @@ body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 32px -14px rgba(0, 0, 0, 0.6);
 }
 .glass-dark {
-  background: linear-gradient(135deg, rgba(58, 54, 49, 0.82), rgba(33, 31, 29, 0.78));
+  background: linear-gradient(145deg, rgba(74, 68, 62, 0.62), rgba(30, 28, 26, 0.7));
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 0 16px rgba(255, 255, 255, 0.04),
-    0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 22px rgba(255, 255, 255, 0.08),
+    0 18px 40px -14px rgba(0, 0, 0, 0.55);
 }
 /* Chromium only: real refraction through the SVG filter (small surfaces, so text stays crisp). */
 .lg-refract .glass-refract {
