@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-brand-50: #fff4ef;
+  --color-brand-100: #ffe4d8;
+  --color-brand-200: #ffc5ad;
+  --color-brand-400: #ff8a5c;
+  --color-brand-500: #ff6a4d;
+  --color-brand-600: #f0484f;
+  --color-brand-700: #c92f4a;
+  --color-ink-50: #f7f5f3;
+  --color-ink-100: #efebe7;
+  --color-ink-200: #e0d9d3;
+  --color-ink-300: #c4bab1;
+  --color-ink-400: #968b82;
+  --color-ink-500: #6f655d;
+  --color-ink-600: #4f4741;
+  --color-ink-700: #37312d;
+  --color-ink-800: #231f1c;
+  --color-ink-900: #171412;
+  --color-ink-950: #0f0d0c;
+}
+
+:root {
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-50 text-ink-900 antialiased dark:bg-ink-950 dark:text-ink-50;
+  overscroll-behavior-y: none;
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@utility card {
+  @apply rounded-3xl bg-white shadow-[0_1px_2px_rgba(40,20,10,.06),0_8px_24px_-12px_rgba(40,20,10,.15)] ring-1 ring-ink-200/60 dark:bg-ink-900 dark:ring-white/5 dark:shadow-none;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.97] disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-500/25;
+}
+@utility btn-ghost {
+  @apply btn bg-ink-100 text-ink-700 hover:bg-ink-200 dark:bg-white/5 dark:text-ink-200 dark:hover:bg-white/10;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+}
+.dark .shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  background-size: 200% 100%;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
