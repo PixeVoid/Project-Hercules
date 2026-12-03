@@ -5,7 +5,7 @@ import { runPlan, openLink } from './executor.js';
 import { useSpeech } from './hooks/useSpeech.js';
 import { useReminders, ensureNotificationPermission } from './hooks/useReminders.js';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { WifiOff, X } from 'lucide-react';
+import { WifiOff, X, ChevronLeft } from 'lucide-react';
 import { HomeIcon as Home, ListIcon as ListChecks, MicIcon as Mic, StopIcon as Square, PulseIcon as Activity, ChatIcon as MessagesSquare, GearIcon as Settings, MoonIcon as Moon, SunIcon as Sun, SendIcon as ArrowUp, HelpIcon as HelpCircle, ComposeIcon as SquarePen, BellIcon as Bell } from './components/Icons.jsx';
 import { useLiquidGlass } from './liquidGlass.js';
 import { db } from './db.js';
@@ -238,7 +238,7 @@ export default function App() {
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';
   const hasChat = messages.length > 0 || !!turn;
-  const titles = { home: 'Dashboard', lists: 'Lists', chats: 'Chats', activity: 'Activity' };
+  const titles = { home: hasChat ? 'Chat' : 'Dashboard', lists: 'Lists', chats: 'Chats', activity: 'Activity' };
   const greet = (() => {
     const h = new Date().getHours();
     return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
@@ -279,9 +279,15 @@ export default function App() {
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Header */}
         <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
-          <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
-            {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
-          </button>
+          {tab !== 'home' || hasChat ? (
+            <button type="button" aria-label="Back to home" title="Back to home" className="icon-btn" onClick={() => (tab !== 'home' ? setTab('home') : newChat())}>
+              <ChevronLeft className="size-5" strokeWidth={2.4} />
+            </button>
+          ) : (
+            <button type="button" aria-label="Toggle theme" className="icon-btn" onClick={() => setSettings((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}>
+              {settings.theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
+            </button>
+          )}
           <div className="text-center">
             <p className="text-[15px] font-bold tracking-tight">{titles[tab]}</p>
             {settings.mock && <p className="text-[10px] font-semibold tracking-wide text-ink-400 uppercase">mock mode</p>}
