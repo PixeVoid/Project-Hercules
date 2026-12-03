@@ -158,10 +158,10 @@ export function attachGlass(el, { bezel = 30, scale = 90, blur = 1 } = {}) {
 /** Hook form for one element. */
 export function useLiquidGlass(ref, opts = {}, deps = []) {
   useEffect(() => {
-    if (!ref.current) return;
+    if (!ref.current || opts.disabled) return;
     return attachGlass(ref.current, opts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, opts.bezel, opts.scale, opts.blur, ...deps]);
+  }, [ref, opts.bezel, opts.scale, opts.blur, opts.disabled, ...deps]);
 }
 
 /** Auto-attach glass to every element matching a selector, now and as the DOM changes. */

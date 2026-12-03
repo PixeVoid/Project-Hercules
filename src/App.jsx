@@ -8,6 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { WifiOff, X, ChevronLeft } from 'lucide-react';
 import { HomeIcon as Home, ListIcon as ListChecks, MicIcon as Mic, StopIcon as Square, PulseIcon as Activity, ChatIcon as MessagesSquare, GearIcon as Settings, MoonIcon as Moon, SunIcon as Sun, SendIcon as ArrowUp, HelpIcon as HelpCircle, ComposeIcon as SquarePen, BellIcon as Bell } from './components/Icons.jsx';
 import { useLiquidGlass } from './liquidGlass.js';
+import { LiquidGlass } from '@ybouane/liquidglass';
 import { db } from './db.js';
 import { describe, TINT } from './toolMeta.js';
 import HistoryView from './components/HistoryView.jsx';
@@ -53,6 +54,9 @@ export default function App() {
   const inputRef = useRef(null);
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const pendingAlerts = useLiveQuery(async () => (await db.reminders.filter((r) => !r.fired).count()) + (await db.timers.filter((t) => !t.done).count()), [], 0);
+  const rootRef = useRef(null);
+  const contentRef = useRef(null);
+  const [gl, setGl] = useState(null); // null = starting, true = WebGL glass running, false = CSS/SVG fallback
   const navRef = useRef(null);
   const barRef = useRef(null);
 
@@ -243,8 +247,50 @@ export default function App() {
     mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
   }, []);
-  useLiquidGlass(navRef, { bezel: wide ? 48 : 34, scale: 240, blur: 0 }, [wide]);
-  useLiquidGlass(barRef, { bezel: 28, scale: 150 });
+  useLiquidGlass(navRef, { bezel: wide ? 48 : 34, scale: 240, blur: 0, disabled: gl !== false }, [wide, gl]);
+  useLiquidGlass(barRef, { bezel: 28, scale: 150, disabled: gl !== false }, [gl]);
+
+  // WebGL liquid glass (ybouane/liquidglass): nav and command bar are direct children of #lg-root.
+  useEffect(() => {
+    let inst;
+    let off = false;
+    let mo;
+    (async () => {
+      try {
+        const c = document.createElement('canvas');
+        if (!c.getContext('webgl2')) throw new Error('no webgl2');
+        inst = await LiquidGlass.init({ root: rootRef.current, glassElements: [navRef.current, barRef.current] });
+        if (off) return inst.destroy();
+        document.documentElement.classList.add('lg-gl');
+        setGl(true);
+        let t = 0;
+        const bump = () => {
+          clearTimeout(t);
+          t = setTimeout(() => inst.markChanged(), 200);
+        };
+        mo = new MutationObserver(bump);
+        mo.observe(contentRef.current, { childList: true, subtree: true, characterData: true, attributes: true });
+        addEventListener('resize', bump);
+        inst._bump = bump;
+      } catch (e) {
+        console.warn('WebGL glass unavailable, using CSS glass:', e.message);
+        setGl(false);
+      }
+    })();
+    return () => {
+      off = true;
+      mo?.disconnect();
+      if (inst?._bump) removeEventListener('resize', inst._bump);
+      inst?.destroy();
+      document.documentElement.classList.remove('lg-gl');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (gl !== true) return;
+    navRef.current.dataset.config = JSON.stringify({ cornerRadius: wide ? 36 : 30, zRadius: 28, refraction: 0.95, chromAberration: 0.16, edgeHighlight: 0.35, fresnel: 1.2, specular: 0.5, blurAmount: 0.08, shadowOpacity: 0.18, brightness: 0.04 });
+    barRef.current.dataset.config = JSON.stringify({ cornerRadius: 30, zRadius: 24, refraction: 0.9, chromAberration: 0.14, edgeHighlight: 0.35, fresnel: 1.1, specular: 0.45, blurAmount: 0.08, shadowOpacity: 0.16, brightness: 0.05 });
+  }, [gl, wide]);
 
   const listening = speech.status === 'listening';
   const thinking = phase === 'thinking';
@@ -286,8 +332,8 @@ export default function App() {
   const lastIdx = messages.length - 1;
 
   return (
-    <div className="mx-auto flex h-full max-w-md flex-col md:max-w-2xl lg:max-w-[1160px] lg:flex-row lg:gap-8 lg:px-8">
-      <div className="flex min-h-0 flex-1 flex-col">
+    <div id="lg-root" ref={rootRef} className="relative mx-auto h-full max-w-md md:max-w-2xl lg:max-w-[1160px] lg:px-8">
+      <div ref={contentRef} className="absolute inset-0 flex flex-col pb-[150px] lg:pb-[100px] lg:pl-[128px]">
         {/* Header */}
         <header className="safe-top flex items-center justify-between px-5 pb-3 lg:px-10 lg:pt-6">
           {tab !== 'home' || hasChat ? (
@@ -438,15 +484,16 @@ export default function App() {
           {tab === 'activity' && <Timeline />}
         </main>
 
-        {/* Command bar: text input, then the mic to its right */}
-        <div className="px-5 pb-3 lg:px-10 lg:pb-6">
+      </div>
+
+        {/* Command bar: text input, then the mic to its right (direct child of #lg-root for the WebGL glass) */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               submit();
             }}
             ref={barRef}
-            className="glass mx-auto flex w-full items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:max-w-2xl"
+            className="lg-glass glass absolute inset-x-5 bottom-[88px] flex items-center gap-1.5 rounded-full py-1.5 pr-1.5 pl-5 lg:inset-x-0 lg:bottom-6 lg:left-[128px] lg:mx-auto lg:max-w-2xl"
           >
             {pendingSend ? (
               <button type="button" className="min-w-0 flex-1 py-2 text-left" onClick={() => setPendingSend(null)}>
@@ -496,11 +543,9 @@ export default function App() {
               </motion.button>
             </div>
           </form>
-        </div>
-      </div>
 
       {/* Bottom nav / desktop sidebar, active tab sits in a glass pill */}
-      <nav ref={navRef} className="safe-bottom glass-clear relative mx-3 mb-2 rounded-[30px] px-2 py-2 lg:order-first lg:m-0 lg:flex lg:w-[88px] lg:flex-none lg:flex-col lg:justify-start lg:self-center lg:rounded-[36px] lg:px-2 lg:py-6">
+      <nav ref={navRef} className="lg-glass glass-clear absolute inset-x-3 bottom-2 rounded-[30px] px-2 py-2 lg:inset-x-auto lg:inset-y-0 lg:left-8 lg:my-auto lg:flex lg:h-fit lg:w-[88px] lg:flex-col lg:justify-start lg:rounded-[36px] lg:px-2 lg:py-6">
         <img src="/favicon.svg" alt="Talk-to-Do" className="mx-auto mb-6 hidden size-11 rounded-2xl lg:block" />
         <div className="grid grid-cols-5 items-center lg:flex lg:flex-col lg:gap-2">
           {NAV.map((n) => {
