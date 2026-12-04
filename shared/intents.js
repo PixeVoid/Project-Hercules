@@ -48,6 +48,24 @@ export function toUrl(raw) {
 }
 const searchUrl = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 
+/** "6", "6 am", "6:30 pm", "18:30", "noon" -> { h, m } (24h) or null. A bare hour 1-6 is assumed to be morning. */
+export function parseClock(raw, hint = '') {
+  const x = clean(raw).toLowerCase();
+  if (x === 'noon') return { h: 12, m: 0 };
+  if (x === 'midnight') return { h: 0, m: 0 };
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/.exec(x);
+  if (!m) return null;
+  let h = +m[1];
+  const min = +(m[2] || 0);
+  const ap = (m[3] || '').replace(/\./g, '');
+  if (min > 59 || h > 24 || (ap && h > 12)) return null;
+  if (ap === 'pm' && h < 12) h += 12;
+  if (ap === 'am' && h === 12) h = 0;
+  if (!ap && /\b(pm|evening|night|afternoon|raat|shaam)\b/i.test(hint) && h < 12) h += 12;
+  return { h: h % 24, m: min };
+}
+const hhmm = ({ h, m }) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+
 /** Returns an actions array for one clause, or null when it is not an app command. */
 export function appClause(raw) {
   let t = clean(raw).replace(/^(?:please|pls|hey|ok(?:ay)?|can you|could you|will you|i want to|i wanna|i need to|let'?s)\s+/i, '');
@@ -62,6 +80,18 @@ export function appClause(raw) {
     return withReply([{ tool: 'open_app', args: { app } }], `I can't make payments for you. I can open ${APP_LABEL[app]} so you can pay${m[2] ? ` ${clean(m[2])}` : ''}${m[1] ? ` ${m[1]}` : ''} yourself. Tap Approve, then Open.`);
   }
   if (/^(?:take|click|snap|capture|shoot)\s+(?:a\s+|an\s+|my\s+)?(?:photo|picture|pic|selfie|snap)s?$/i.test(t)) return [{ tool: 'open_app', args: { app: 'camera' } }];
+
+  // ---- alarms: "set an alarm for 6 am", "wake me up at 7", "alarm 6:30 tomorrow for gym" ----
+  if ((m = /^(?:set|create|make|add|start|put)\s+(?:an?\s+|my\s+)?(?:alarm|wake[- ]?up\s+(?:call|alarm))\s*(?:for|at|on)?\s*(.*)$/i.exec(t)) || (m = /^(?:wake\s+me(?:\s+up)?|alarm)\s*(?:at|by|for|on)?\s*(.*)$/i.exec(t))) {
+    const rest = clean(m[1]);
+    const tm = /(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?|noon|midnight)/i.exec(rest);
+    const clock = tm && parseClock(tm[1], rest);
+    if (clock) {
+      const label = /(?:for|called|named|labell?ed)\s+(?!\d)([a-z][\w\s'-]{1,30})$/i.exec(rest)?.[1];
+      const day = /\btomorrow\b|\bkal\b/i.test(rest) ? 'tomorrow' : undefined;
+      return [{ tool: 'set_alarm', args: { time: hhmm(clock), ...(day ? { date: 'tomorrow' } : {}), ...(label ? { label: cap(clean(label)) } : {}) } }];
+    }
+  }
 
   // ---- websites: "open google.com", "go to github.com in chrome" (before maps, which also understands "go to") ----
   if ((m = /^(?:open|go\s+to|visit|browse(?:\s+to)?|load|take\s+me\s+to|launch)\s+(?:this\s+|the\s+|my\s+)?(?:website|web\s*site|site|page|link|url|web\s*page)?\s*(?:called\s+|named\s+)?(\S+?)(?:\s+(?:in|on|with|using)\s+(?:google\s+)?chrome(?:\s+browser)?)?$/i.exec(t))) {
@@ -159,6 +189,7 @@ export function appReply(actions) {
   const t = a.args;
   if (a.tool === 'send_message') return `Ready to message ${t.to}. Tap Approve, then Open to continue in ${t.channel === 'sms' ? 'Messages' : t.channel === 'telegram' ? 'Telegram' : 'WhatsApp'}. You press send.`;
   if (a.tool === 'open_maps') return `Ready to ${t.mode === 'navigate' ? 'navigate to' : 'search'} ${t.query} in Google Maps. Tap Approve, then Open.`;
+  if (a.tool === 'set_alarm') return `Alarm for ${t.time}${t.date === 'tomorrow' ? ' tomorrow' : ''}${t.label ? ` (${t.label})` : ''}. Tap Approve to set it. It rings with sound and vibration while the app is open, and sends a banner when closed.`;
   if (a.tool === 'open_url') return `Ready to open ${hostOf(t.url)}. Tap Approve, then Open.`;
   if (a.tool === 'make_call') return `Ready to call ${t.to}. Tap Approve, then Open to reach the dialer.`;
   if (a.tool === 'open_app') return `Ready to open ${APP_LABEL[t.app] || t.app}${t.query ? ` for “${t.query}”` : ''}. Tap Approve, then Open.`;

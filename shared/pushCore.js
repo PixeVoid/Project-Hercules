@@ -7,11 +7,15 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 const DEVICE_RE = /^[a-zA-Z0-9-]{16,64}$/;
-const KINDS = new Set(['reminder', 'event', 'timer', 'email', 'test']);
+const KINDS = new Set(['reminder', 'alarm', 'event', 'timer', 'email', 'test']);
 const MAX_DELAY_SEC = 6 * 24 * 3600; // QStash free plan allows up to 7 days; longer reminders re-queue themselves
 const FIRE_WINDOW_MS = 90 * 1000;
 
 export const ACTIONS = {
+  alarm: [
+    { action: 'done', title: 'Stop' },
+    { action: 'snooze', title: 'Snooze 10 min' },
+  ],
   reminder: [
     { action: 'done', title: 'Done' },
     { action: 'snooze', title: 'Snooze 10 min' },
@@ -66,8 +70,8 @@ export function buildPayload(rem, deviceId, key) {
     deviceId,
     key,
     actions: rem.actions || ACTIONS[rem.kind] || [],
-    requireInteraction: rem.kind === 'reminder' || rem.kind === 'timer' || rem.kind === 'event',
-    vibrate: rem.kind === 'timer' ? [300, 120, 300, 120, 300] : [160, 80, 160],
+    requireInteraction: ['reminder', 'alarm', 'timer', 'event'].includes(rem.kind),
+    vibrate: rem.kind === 'alarm' ? [600, 200, 600, 200, 600, 200, 600, 200, 600] : rem.kind === 'timer' ? [300, 120, 300, 120, 300] : [160, 80, 160],
   };
 }
 
@@ -183,7 +187,7 @@ export function createPush({ env = {}, store, queue, sender, now = () => Date.no
         return bad(500, `push failed (${e.statusCode || e.message})`); // let the queue retry
       }
       // keep reminders/events around for a day so "Snooze" from the banner can re-arm them
-      if (rem.kind === 'reminder' || rem.kind === 'event') await store.set(`rem:${deviceId}:${key}`, { ...rem, sent: true }, 86400);
+      if (['reminder', 'alarm', 'event'].includes(rem.kind)) await store.set(`rem:${deviceId}:${key}`, { ...rem, sent: true }, 86400);
       else await store.del(`rem:${deviceId}:${key}`);
       return ok({ ok: true, sent: true });
     },

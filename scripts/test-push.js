@@ -52,6 +52,13 @@ check('old version ignored after edit', (await fireMsg(0)).json.ignored === true
 clock = Date.parse('2026-12-04T10:20:00Z');
 check('new version fires', (await fireMsg(1)).json.sent === true && sent.length === 1);
 
+// alarms get a long vibration and Stop / Snooze buttons
+await push.schedule({ deviceId: dev, key: 'r9', at: '2026-12-04T10:20:00Z', title: '⏰ Gym', body: 'Alarm', kind: 'alarm' });
+sent.length = 0;
+clock = Date.parse('2026-12-04T10:20:00Z');
+await fireMsg(queue.log.length - 1);
+check('alarm payload: Stop + Snooze, long vibration, stays until dismissed', sent[0]?.payload.actions.map((a) => a.title).join() === 'Stop,Snooze 10 min' && sent[0].payload.vibrate.length >= 7 && sent[0].payload.requireInteraction);
+
 // cancel
 queue.log.length = 0;
 sent.length = 0;

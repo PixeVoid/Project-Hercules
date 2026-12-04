@@ -16,6 +16,28 @@ export async function ensureNotificationPermission() {
   return Notification.permission;
 }
 
+// Ringing alert: repeats the chime and vibration until the user stops it (or 45s pass).
+const rings = new Map();
+export function startRing(key, ms = 45000) {
+  stopRing(key);
+  const tick = () => {
+    chime();
+    navigator.vibrate?.([350, 150, 350]);
+  };
+  tick();
+  const id = setInterval(tick, 1700);
+  const to = setTimeout(() => stopRing(key), ms);
+  rings.set(key, () => {
+    clearInterval(id);
+    clearTimeout(to);
+    navigator.vibrate?.(0);
+  });
+}
+export function stopRing(key) {
+  rings.get(key)?.();
+  rings.delete(key);
+}
+
 let audioCtx;
 function chime() {
   try {
@@ -39,8 +61,10 @@ function chime() {
 }
 
 async function notify(title, body, tag, extra = {}) {
-  navigator.vibrate?.([200, 100, 200]);
-  chime();
+  if (!extra.ring) {
+    navigator.vibrate?.([200, 100, 200]);
+    chime();
+  }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const kind = extra.kind || 'reminder';
   const opts = {
@@ -52,7 +76,7 @@ async function notify(title, body, tag, extra = {}) {
     requireInteraction: true,
     vibrate: [160, 80, 160],
     timestamp: Date.now(),
-    actions: kind === 'reminder' ? [{ action: 'done', title: 'Done' }, { action: 'snooze', title: 'Snooze 10 min' }] : [{ action: 'done', title: 'Dismiss' }],
+    actions: kind === 'reminder' || kind === 'alarm' ? [{ action: 'done', title: kind === 'alarm' ? 'Stop' : 'Done' }, { action: 'snooze', title: 'Snooze 10 min' }] : [{ action: 'done', title: 'Dismiss' }],
     data: { kind, key: extra.key, title, body, url: '/?tab=home', deviceId: deviceId() },
   };
   try {
@@ -82,15 +106,17 @@ export function useReminders() {
     const due = await db.reminders.filter((r) => !r.fired && Date.parse(r.at) <= t + 500).toArray();
     for (const r of due) {
       await db.reminders.update(r.id, { fired: 1 });
-      setAlerts((a) => [...a, { key: `r${r.id}`, icon: '⏰', title: r.text, sub: 'Reminder' }]);
-      notify(r.text, `Reminder · ${format(new Date(r.at), 'EEE, h:mm a')}`, `reminder-r${r.id}`, { kind: 'reminder', key: `r${r.id}` });
+      setAlerts((a) => [...a, { key: `r${r.id}`, icon: '⏰', title: r.text, sub: r.alarm ? 'Alarm' : 'Reminder', ring: !!r.alarm }]);
+      if (r.alarm) startRing(`r${r.id}`);
+      notify(r.text, `${r.alarm ? 'Alarm' : 'Reminder'} · ${format(new Date(r.at), 'EEE, h:mm a')}`, `${r.alarm ? 'alarm' : 'reminder'}-r${r.id}`, { kind: r.alarm ? 'alarm' : 'reminder', key: `r${r.id}`, ring: !!r.alarm });
     }
     const timers = await db.timers.filter((x) => !x.done && x.endsAt <= t + 500).toArray();
     for (const x of timers) {
       await db.timers.update(x.id, { done: 1 });
       const title = x.label ? `${x.label}: time's up!` : "Time's up!";
-      setAlerts((a) => [...a, { key: `t${x.id}`, icon: '⏱️', title, sub: `${x.minutes} min timer` }]);
-      notify(title, `${x.minutes} minute timer finished`, `timer-t${x.id}`, { kind: 'timer', key: `t${x.id}` });
+      setAlerts((a) => [...a, { key: `t${x.id}`, icon: '⏱️', title, sub: `${x.minutes} min timer`, ring: true }]);
+      startRing(`t${x.id}`, 30000);
+      notify(title, `${x.minutes} minute timer finished`, `timer-t${x.id}`, { kind: 'timer', key: `t${x.id}`, ring: true });
     }
   }, []);
 
@@ -127,6 +153,9 @@ export function useReminders() {
     };
   }, [fire]);
 
-  const dismiss = (key) => setAlerts((a) => a.filter((x) => x.key !== key));
+  const dismiss = (key) => {
+    stopRing(key);
+    setAlerts((a) => a.filter((x) => x.key !== key));
+  };
   return { alerts, dismiss };
 }

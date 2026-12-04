@@ -24,6 +24,7 @@ export const TOOL_META = {
   set_timer: { icon: Timer, label: 'Timer', tint: 'orange' },
   open_maps: { icon: MapPin, label: 'Maps', tint: 'sky' },
   make_call: { icon: Phone, label: 'Call', tint: 'sage' },
+  set_alarm: { icon: Bell, label: 'Alarm', tint: 'orange' },
   open_url: { icon: Apps, label: 'Website', tint: 'sky' },
   open_app: { icon: Apps, label: 'Open app', tint: 'sky' },
   ask_user: { icon: CircleHelp, label: 'Question', tint: 'sand' },
@@ -68,6 +69,8 @@ export function describe({ tool, args = {} }) {
       return { ...meta, title: args.text || `Chat with ${args.to}`, detail: `${args.channel === 'whatsapp' ? 'WhatsApp' : args.channel === 'telegram' ? 'Telegram' : 'SMS'}${args.to ? ` to ${args.to}` : ''}` };
     case 'make_call':
       return { ...meta, title: args.to, detail: 'Phone call' };
+    case 'set_alarm':
+      return { ...meta, title: args.label || 'Alarm', detail: `${(() => { const [h, mi] = String(args.time).split(':').map(Number); return format(new Date(2000, 0, 1, h, mi), 'h:mm a'); })()}${args.date === 'tomorrow' ? ' · tomorrow' : args.date ? ` · ${args.date}` : ''}` };
     case 'open_url':
       return { ...meta, title: (() => { try { const u = new URL(args.url); return u.hostname.replace(/^www\./, '') + (u.pathname === '/search' ? ` · ${u.searchParams.get('q')}` : ''); } catch { return args.url; } })(), detail: 'Open in browser' };
     case 'open_app':

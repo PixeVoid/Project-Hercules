@@ -131,6 +131,19 @@ export const STRETCH_TOOLS = [
     },
   },
   {
+    name: 'set_alarm',
+    description: 'Set an alarm that rings (with sound and vibration) at a time of day, e.g. "wake me up at 7". time is 24-hour HH:MM. Add date (YYYY-MM-DD) only if the user names a day; otherwise the next occurrence is used.',
+    parameters: {
+      type: 'object',
+      properties: {
+        time: { type: 'string', description: '24-hour HH:MM, e.g. 06:30' },
+        date: { type: 'string', description: 'Optional YYYY-MM-DD.' },
+        label: { type: 'string', description: 'Optional short label, e.g. Gym.' },
+      },
+      required: ['time'],
+    },
+  },
+  {
     name: 'open_url',
     description: 'Prepare to open a website or a web search in the browser. Use a full https URL, or a Google search URL for searches. The user taps Open to launch it.',
     parameters: { type: 'object', properties: { url: { type: 'string', description: 'https://… address.' } }, required: ['url'] },
@@ -225,5 +238,11 @@ export function validateAction(action) {
   }
   if (action.tool === 'add_to_list') args.list_name = args.list_name.toLowerCase().trim();
   if (action.tool === 'set_timer' && !(args.minutes > 0)) return null;
+  if (action.tool === 'set_alarm') {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(args.time);
+    if (!m || +m[1] > 23 || +m[2] > 59) return null;
+    args.time = `${String(+m[1]).padStart(2, '0')}:${m[2]}`;
+    if (args.date && !/^\d{4}-\d{2}-\d{2}$/.test(args.date) && args.date !== 'tomorrow') delete args.date;
+  }
   return { tool: action.tool, args };
 }

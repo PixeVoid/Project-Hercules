@@ -62,3 +62,15 @@ export function appLink(app, query) {
   }
   return { url: androidIntent({ pkg: a.pkg, action: a.action, category: a.category, fallback: web || (a.pkg ? play(a.pkg) : undefined) }), label: `Open ${a.label}`, bestEffort: !!a.bestEffort };
 }
+
+/** Best effort: ask Android's Clock app to create a real alarm / timer. Chrome only launches activities that
+ *  allow it from the browser, so this works on some phones and not on others. */
+export function clockAlarmLink({ hour, minute, label }) {
+  if (!isAndroid()) return null;
+  const extras = `i.android.intent.extra.alarm.HOUR=${hour};i.android.intent.extra.alarm.MINUTES=${minute};${label ? `S.android.intent.extra.alarm.MESSAGE=${enc(label)};` : ''}`;
+  return { url: `intent://#Intent;action=android.intent.action.SET_ALARM;${extras}S.browser_fallback_url=${enc('https://www.google.com/search?q=set+alarm')};end`, label: 'Also set in Clock app', bestEffort: true };
+}
+export function clockTimerLink({ seconds, label }) {
+  if (!isAndroid()) return null;
+  return { url: `intent://#Intent;action=android.intent.action.SET_TIMER;i.android.intent.extra.alarm.LENGTH=${Math.round(seconds)};${label ? `S.android.intent.extra.alarm.MESSAGE=${enc(label)};` : ''}S.browser_fallback_url=${enc('https://www.google.com/search?q=set+timer')};end`, label: 'Also set in Clock app', bestEffort: true };
+}

@@ -39,6 +39,10 @@ const FIELDS = {
   ],
   make_call: [['to', 'Who or number', 'text']],
   open_url: [['url', 'Address', 'text']],
+  set_alarm: [
+    ['label', 'Label', 'text'],
+    ['time', 'Time (24h, HH:MM)', 'text'],
+  ],
   open_app: [['query', 'Search / play (optional)', 'text']],
   send_message: [
     ['to', 'To', 'text'],

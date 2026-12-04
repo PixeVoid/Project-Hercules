@@ -1,7 +1,7 @@
 // Runs approved tool calls on the phone and records each one in the timeline.
 import { db } from './db.js';
 import { downloadIcs, googleCalendarUrl, endOf } from './tools/calendar.js';
-import { mailtoUrl, whatsappUrl, telegramUrl, smsUrl, telUrl, mapsUrl, appLink, appLabel } from './tools/links.js';
+import { mailtoUrl, whatsappUrl, telegramUrl, smsUrl, telUrl, mapsUrl, appLink, appLabel, clockAlarmLink, clockTimerLink } from './tools/links.js';
 import { findContact } from './contacts.js';
 import { emailNudgePush, nudgesOn, schedulePush } from './push.js';
 
@@ -103,9 +103,30 @@ const handlers = {
     return { ready: true, link: { ...link, kind: 'app' }, note: link.bestEffort ? `${appLabel(app)} may be blocked by your browser; if nothing happens, open it from your home screen.` : `Opens ${appLabel(app)}${query ? ` for “${query}”` : ''}.` };
   },
 
+  async set_alarm({ time, date, label }) {
+    const [h, m] = time.split(':').map(Number);
+    const d = new Date();
+    d.setSeconds(0, 0);
+    if (date && date !== 'tomorrow') {
+      const [y, mo, da] = date.split('-').map(Number);
+      d.setFullYear(y, mo - 1, da);
+    } else if (date === 'tomorrow') d.setDate(d.getDate() + 1);
+    d.setHours(h, m, 0, 0);
+    if (!date && d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); // next occurrence
+    if (d.getTime() <= Date.now()) throw new Error('That time has already passed.');
+    const id = await db.reminders.add({ text: label || 'Alarm', at: d.toISOString(), fired: 0, alarm: 1, createdAt: now() });
+    const clock = clockAlarmLink({ hour: h, minute: m, label });
+    return {
+      result: { type: 'reminder', id },
+      link: clock ? { ...clock, kind: 'app' } : null,
+      note: `Rings ${d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })} with sound and vibration while the app is open, and sends a banner if push is on. For a loud alarm that rings on a locked phone, also set it in the Clock app.`,
+    };
+  },
+
   async set_timer({ minutes, label }) {
     const id = await db.timers.add({ label: label || '', minutes, endsAt: now() + minutes * 60000, done: 0, createdAt: now() });
-    return { result: { type: 'timer', id } };
+    const clock = clockTimerLink({ seconds: minutes * 60, label });
+    return { result: { type: 'timer', id }, link: clock ? { ...clock, kind: 'app' } : null, note: 'Rings when time is up while the app is open, and sends a banner if push is on.' };
   },
 
   async update_item({ item_type, item_id, changes }) {

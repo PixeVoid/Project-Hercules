@@ -108,6 +108,16 @@ check('unknown bare word is not hijacked', routeApps('open xyz') === null);
 check('open_url validates', validateAction(first('open google.com')) !== null);
 check('open_url reply is honest', /Tap Approve, then Open/.test(appReply(routeApps('open google.com'))));
 
+// ---- alarms ----
+check('"set an alarm for 6 am"', first('set an alarm for 6 am')?.tool === 'set_alarm' && first('set an alarm for 6 am').args.time === '06:00');
+check('"wake me up at 7"', first('wake me up at 7')?.args.time === '07:00');
+check('pm and 24h clocks', first('alarm at 6:30 pm')?.args.time === '18:30' && first('alarm 18:45')?.args.time === '18:45');
+check('alarm tomorrow with label', first('set alarm 6:30 tomorrow for gym')?.args.date === 'tomorrow' && first('set alarm 6:30 tomorrow for gym')?.args.label === 'Gym');
+check('alarm without a time is not routed', routeApps('set an alarm') === null);
+check('set_alarm validates and rejects bad times', validateAction(first('wake me up at 7')) !== null && validateAction({ tool: 'set_alarm', args: { time: '25:00' } }) === null);
+check('offline planner makes alarms too', mockPlan('wake me up at 7').actions[0]?.tool === 'set_alarm');
+check('a timer is still a timer', mockPlan('set a timer for 5 minutes').actions[0]?.tool === 'set_timer');
+
 // a model that claims it opened something gets its reply replaced
 {
   const orig = globalThis.fetch;

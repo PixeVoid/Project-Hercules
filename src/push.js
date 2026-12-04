@@ -116,7 +116,7 @@ export const schedulePush = ({ key, at, title, body, kind, url }) => {
 export const cancelPush = (key) => run({ path: 'cancel', body: { key } });
 
 // item -> notification text
-export const reminderPush = (r) => ({ key: `r${r.id}`, at: r.at, kind: 'reminder', title: r.text, body: `Reminder · ${when(r.at)}`, url: '/?tab=home' });
+export const reminderPush = (r) => ({ key: `r${r.id}`, at: r.at, kind: r.alarm ? 'alarm' : 'reminder', title: r.alarm ? `⏰ ${r.text}` : r.text, body: `${r.alarm ? 'Alarm' : 'Reminder'} · ${when(r.at)}`, url: '/?tab=home' });
 export const eventPush = (e) => {
   const start = Date.parse(e.start);
   const lead = start - 15 * 60000 > Date.now() ? 15 : 0;

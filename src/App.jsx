@@ -526,7 +526,7 @@ export default function App() {
                 <p className="truncate font-semibold">{a.title}</p>
               </div>
               <button type="button" className="rounded-full bg-white/15 px-4 py-2 text-xs font-semibold" onClick={() => dismiss(a.key)}>
-                Done
+                {a.ring ? 'Stop' : 'Done'}
               </button>
             </motion.div>
           ))}
