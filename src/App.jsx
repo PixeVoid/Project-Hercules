@@ -4,6 +4,7 @@ import { askAgent } from './agent.js';
 import { runPlan, openLink } from './executor.js';
 import { useSpeech } from './hooks/useSpeech.js';
 import { useReminders, ensureNotificationPermission } from './hooks/useReminders.js';
+import { enablePush, pushEnabled, pushSupported } from './push.js';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { WifiOff, X, ChevronLeft } from 'lucide-react';
 import { HomeIcon as Home, ListIcon as ListChecks, MicIcon as Mic, StopIcon as Square, PulseIcon as Activity, ChatIcon as MessagesSquare, GearIcon as Settings, MoonIcon as Moon, SunIcon as Sun, SendIcon as ArrowUp, HelpIcon as HelpCircle, ComposeIcon as SquarePen, BellIcon as Bell } from './components/Icons.jsx';
@@ -127,7 +128,10 @@ export default function App() {
     const off = () => setOnline(false);
     addEventListener('online', on);
     addEventListener('offline', off);
-    const onMsg = (e) => e.data?.type === 'notification-click' && setTab('home');
+    const onMsg = (e) => {
+      if (e.data?.type === 'notification-click') setTab('home');
+      if (e.data?.type === 'push-received') notify(`${e.data.payload.title}${e.data.payload.body ? ' · ' + e.data.payload.body : ''}`);
+    };
     navigator.serviceWorker?.addEventListener('message', onMsg);
     return () => {
       removeEventListener('online', on);
@@ -204,13 +208,22 @@ export default function App() {
     const actions = stripKeys(turn.actions);
     const needsNotif = actions.some((a) => a.tool === 'create_reminder' || a.tool === 'set_timer');
     let askingPerm = false;
-    if (needsNotif) {
-      // Ask (or re-explain) every time a reminder/timer needs notifications and they aren't on yet.
+    if (needsNotif && !pushEnabled()) {
+      // Ask once per reminder while notifications are off: try full push (works when the app is closed),
+      // otherwise fall back to the plain permission prompt.
       askingPerm = 'Notification' in window && Notification.permission === 'default';
-      const p = await ensureNotificationPermission();
+      let p;
+      try {
+        if (!pushSupported()) throw new Error('no push');
+        await enablePush();
+        p = 'granted';
+        notify('Notifications on. Reminders will reach you even when the app is closed.');
+      } catch (e) {
+        p = await ensureNotificationPermission();
+        if (p === 'denied') notify('Notifications are blocked, so reminders will only show inside the app.');
+        else if (p === 'granted') notify(/keys|not configured|support/i.test(e.message) ? 'Notifications on while the app is open.' : e.message);
+      }
       setPerm(p);
-      if (p === 'denied') notify('Notifications are blocked, so reminders will only show inside the app.');
-      if (p === 'granted' && askingPerm) notify('Notifications on. Reminders will alert you.');
       askingPerm = false;
     }
     setPhase('running');
@@ -344,7 +357,15 @@ export default function App() {
                   {perm === 'denied' ? 'Notifications are blocked. Allow them in your browser or site settings so reminders can alert you.' : 'Turn on notifications so reminders can alert you, even when this tab is in the background.'}
                 </p>
                 {perm !== 'denied' && (
-                  <button type="button" className="btn-primary shrink-0 px-3.5 py-2 text-xs" onClick={async () => setPerm(await ensureNotificationPermission())}>
+                  <button type="button" className="btn-primary shrink-0 px-3.5 py-2 text-xs" onClick={async () => {
+                      try {
+                        await enablePush();
+                        notify('Notifications on.');
+                      } catch (e) {
+                        notify(e.message);
+                      }
+                      setPerm(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
+                    }}>
                     Allow
                   </button>
                 )}

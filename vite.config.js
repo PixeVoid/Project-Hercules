@@ -3,11 +3,24 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { plan } from './shared/agentCore.js';
+import { handlePush } from './shared/pushInfra.js';
 
 // Serves POST /api/agent during `vite dev` / `vite preview` with the same code
 // Vercel runs in production, so no Vercel CLI is needed locally.
 function agentApi(env) {
   const mount = (server) => {
+    // Web Push API (same code as api/push/[action].js; memory store + timers when Upstash is not configured)
+    server.middlewares.use('/api/push', (req, res) => {
+      let raw = '';
+      req.on('data', (c) => (raw += c));
+      req.on('end', async () => {
+        const action = req.url.split('?')[0].replace(/^\/+/, '').split('/')[0];
+        const out = await handlePush(action, { method: req.method, rawBody: raw, headers: req.headers }, env);
+        res.statusCode = out.status;
+        res.setHeader('content-type', 'application/json');
+        res.end(JSON.stringify(out.json));
+      });
+    });
     server.middlewares.use('/api/agent', (req, res) => {
       if (req.method !== 'POST') {
         res.statusCode = 405;

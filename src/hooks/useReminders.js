@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { liveQuery } from 'dexie';
+import { format } from 'date-fns';
 import { db } from '../db.js';
+import { deviceId } from '../push.js';
 
 export async function ensureNotificationPermission() {
   if (!('Notification' in window)) return 'unsupported';
@@ -36,11 +38,23 @@ function chime() {
   }
 }
 
-async function notify(title, body, tag) {
+async function notify(title, body, tag, extra = {}) {
   navigator.vibrate?.([200, 100, 200]);
   chime();
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const opts = { body, tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: '/?tab=today' }, renotify: true, requireInteraction: true };
+  const kind = extra.kind || 'reminder';
+  const opts = {
+    body,
+    tag,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
+    renotify: true,
+    requireInteraction: true,
+    vibrate: [160, 80, 160],
+    timestamp: Date.now(),
+    actions: kind === 'reminder' ? [{ action: 'done', title: 'Done' }, { action: 'snooze', title: 'Snooze 10 min' }] : [{ action: 'done', title: 'Dismiss' }],
+    data: { kind, key: extra.key, title, body, url: '/?tab=home', deviceId: deviceId() },
+  };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) return reg.showNotification(title, opts);
@@ -48,7 +62,8 @@ async function notify(title, body, tag) {
     /* fall through */
   }
   try {
-    new Notification(title, opts);
+    const { actions, ...plain } = opts;
+    new Notification(title, plain);
   } catch {
     /* Android Chrome requires the SW path */
   }
@@ -68,14 +83,14 @@ export function useReminders() {
     for (const r of due) {
       await db.reminders.update(r.id, { fired: 1 });
       setAlerts((a) => [...a, { key: `r${r.id}`, icon: '⏰', title: r.text, sub: 'Reminder' }]);
-      notify('⏰ ' + r.text, 'Reminder from Talk-to-Do', `rem-${r.id}`);
+      notify(r.text, `Reminder · ${format(new Date(r.at), 'EEE, h:mm a')}`, `reminder-r${r.id}`, { kind: 'reminder', key: `r${r.id}` });
     }
     const timers = await db.timers.filter((x) => !x.done && x.endsAt <= t + 500).toArray();
     for (const x of timers) {
       await db.timers.update(x.id, { done: 1 });
       const title = x.label ? `${x.label}: time's up!` : "Time's up!";
       setAlerts((a) => [...a, { key: `t${x.id}`, icon: '⏱️', title, sub: `${x.minutes} min timer` }]);
-      notify('⏱️ ' + title, `${x.minutes} minute timer finished`, `timer-${x.id}`);
+      notify(title, `${x.minutes} minute timer finished`, `timer-t${x.id}`, { kind: 'timer', key: `t${x.id}` });
     }
   }, []);
 

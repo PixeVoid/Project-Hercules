@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:agent": "node scripts/test-agent.js"
+    "test:agent": "node scripts/test-agent.js",
+    "vapid": "web-push generate-vapid-keys",
+    "test:push": "node scripts/test-push.js"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
@@ -17,7 +19,8 @@
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -5,6 +5,7 @@ import { db, resetAll } from './db.js';
 const at = (dayOffset, h, m = 0) => setMinutes(setHours(addDays(startOfDay(new Date()), dayOffset), h), m).toISOString();
 
 export async function seedDemo() {
+  window.__ttdNoPush = true; // sample data must not schedule real notifications
   await resetAll();
   const t = Date.now();
   const runId = await db.runs.add({ transcript: 'Add bread, butter and coffee to groceries and remind me to call mom tonight', createdAt: t - 3600000 });
@@ -24,4 +25,5 @@ export async function seedDemo() {
     { title: 'Water the plants', due: null, priority: 'low', done: 1, createdAt: t },
   ]);
   await db.events.add({ title: 'Team standup', start: at(0, 18), end: at(0, 18, 30), location: 'Discord', notes: '', createdAt: t });
+  setTimeout(() => (window.__ttdNoPush = false), 500);
 }

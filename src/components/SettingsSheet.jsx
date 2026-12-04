@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import NotifySettings from './NotifySettings.jsx';
 import { resetAll } from '../db.js';
 import { seedDemo } from '../demo.js';
-import { ensureNotificationPermission } from '../hooks/useReminders.js';
 
 const row = 'flex items-center justify-between gap-3 py-3';
 const input =
@@ -25,7 +25,6 @@ function Toggle({ on, onChange, label }) {
 }
 
 export default function SettingsSheet({ settings, setSettings, onClose, notify }) {
-  const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported');
   const [confirmReset, setConfirmReset] = useState(false);
   const set = (k, v) => setSettings((s) => ({ ...s, [k]: v }));
   return (
@@ -77,17 +76,7 @@ export default function SettingsSheet({ settings, setSettings, onClose, notify }
             </div>
             <Toggle label="Mock mode" on={settings.mock} onChange={(v) => set('mock', v)} />
           </div>
-          <div className={row}>
-            <div>
-              <p className="text-sm font-medium">Notifications</p>
-              <p className="text-xs text-ink-400">{perm === 'granted' ? 'Allowed' : perm === 'denied' ? 'Blocked in browser settings' : perm === 'unsupported' ? 'Not supported here' : 'Not asked yet'}</p>
-            </div>
-            {perm !== 'granted' && perm !== 'unsupported' && (
-              <button type="button" className="btn-ghost px-3 py-1.5 text-xs" onClick={async () => setPerm(await ensureNotificationPermission())}>
-                Allow
-              </button>
-            )}
-          </div>
+          <NotifySettings notify={notify} />
           <div className="grid grid-cols-2 gap-2 py-4">
             <button
               type="button"

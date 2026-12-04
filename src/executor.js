@@ -2,6 +2,7 @@
 import { db } from './db.js';
 import { downloadIcs, googleCalendarUrl, endOf } from './tools/calendar.js';
 import { mailtoUrl, messageUrl, mapsUrl } from './tools/links.js';
+import { emailNudgePush, nudgesOn, schedulePush } from './push.js';
 
 const now = () => Date.now();
 
@@ -30,6 +31,7 @@ const handlers = {
   },
 
   async draft_email(args) {
+    if (nudgesOn()) schedulePush(emailNudgePush(args)); // "Did you send it?" banner in 30 min
     return { link: { url: mailtoUrl(args), label: 'Open email draft', kind: 'mail' } };
   },
 

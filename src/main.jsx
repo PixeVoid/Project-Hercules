@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.jsx';
 import { autoGlass } from './liquidGlass.js';
+import './pushSync.js';
+import './install.js';
+import { flushQueue } from './push.js';
 import '@fontsource-variable/dm-sans';
 import './index.css';
 
@@ -26,3 +29,5 @@ createRoot(document.getElementById('root')).render(
 // Only the small round buttons get live refraction (they all share one cached filter).
 // Cards and sheets use plain CSS glass: it costs nothing while scrolling or switching tabs.
 autoGlass([['.icon-btn', { bezel: 18, scale: 80, blur: 1 }]]);
+
+flushQueue();
