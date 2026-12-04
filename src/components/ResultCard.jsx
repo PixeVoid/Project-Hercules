@@ -11,11 +11,30 @@ import NumberPrompt from './NumberPrompt.jsx';
 export default function ResultCard({ actions, outcomes, onDone }) {
   const [items, setItems] = useState(outcomes);
   const patch = (i, p) => setItems((cur) => cur.map((o, j) => (j === i ? { ...o, ...p } : o)));
-  const ready = items.filter((o) => o.ok && o.ready).length;
+  const ready = items.filter((o) => o.ok && o.ready && !(o.launched && o.opened)).length; // still needs a tap
   const done = items.filter((o) => o.ok && !o.ready).length;
   const failed = items.filter((o) => !o.ok).length;
-  const title = failed === items.length ? "Couldn't do that" : ready && !done && !failed ? (ready === 1 ? 'Ready to open' : `${ready} ready to open`) : ready ? `${done} done · ${ready} ready to open` : failed ? `${done} of ${items.length} done` : 'All done';
-  const sub = ready ? 'Nothing is sent or started until you tap Open.' : 'Saved on this phone';
+  const launched = items.find((o) => o.launched);
+  const nameOf = (o) => String(o.link?.label || '').replace(/^(?:Open|Start|Call)\s+/i, '') || 'the app';
+  let title;
+  let sub;
+  if (failed === items.length) {
+    title = "Couldn't do that";
+    sub = items[0]?.error || 'Something went wrong.';
+  } else if (launched?.opened) {
+    title = `Opened ${nameOf(launched)}`;
+    sub = ready ? 'Opened the first one. Tap the buttons below for the rest.' : 'Come back to Talk-to-Do any time.';
+  } else if (launched) {
+    title = "Tap Open if it didn't launch";
+    sub = 'Your browser may have blocked the automatic launch.';
+  } else if (ready) {
+    title = ready === 1 ? 'Tap Open to continue' : `${ready} to open`;
+    sub = 'Nothing is sent or started until you tap Open.';
+  } else {
+    title = done > 1 ? `${done} done` : 'Done';
+    sub = 'Saved on this phone';
+  }
+  const opened = launched?.opened;
 
   return (
     <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card overflow-hidden">
@@ -24,7 +43,7 @@ export default function ResultCard({ actions, outcomes, onDone }) {
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-          className={`grid size-11 place-items-center rounded-full text-white ${failed === items.length ? 'bg-red-500' : ready ? 'bg-ink-800' : 'bg-brand-400 shadow-[0_8px_18px_-6px_rgba(236,122,60,.7)]'}`}
+          className={`grid size-11 place-items-center rounded-full text-white ${failed === items.length ? 'bg-red-500' : launched && !opened ? 'bg-ink-800' : 'bg-brand-400 shadow-[0_8px_18px_-6px_rgba(236,122,60,.7)]'}`}
         >
           {failed === items.length ? <AlertCircle className="size-6" /> : <Check className="size-6" strokeWidth={3} />}
         </motion.div>
@@ -44,7 +63,7 @@ export default function ResultCard({ actions, outcomes, onDone }) {
                   <p className="truncate text-[15px] font-semibold">{d.title}</p>
                   <p className={`text-sm ${o.ok ? 'text-ink-500 dark:text-ink-400' : 'text-red-600'}`}>{o.ok ? o.note || d.detail : o.error}</p>
                 </div>
-                {o.link && o.ok && <OpenLink link={o.link} timelineId={o.timelineId} primary={!!o.ready} small={!o.ready} />}
+                {o.link && o.ok && <OpenLink link={o.link} timelineId={o.timelineId} primary={!!o.ready && !(o.launched && o.opened)} small={!o.ready || !!(o.launched && o.opened)} />}
                 {o.ok && !o.ready && !o.link && <Check className="size-5 text-brand-600" strokeWidth={2.6} />}
               </div>
               {o.ok && o.needNumber && (
@@ -73,7 +92,7 @@ export default function ResultCard({ actions, outcomes, onDone }) {
       )}
       <footer className="p-4 pt-2">
         <button type="button" className="btn-ghost w-full" onClick={onDone}>
-          Done
+          Close
         </button>
       </footer>
     </motion.section>

@@ -56,7 +56,7 @@ globalThis.fetch = async () => {
 };
 const r = await plan({ text: 'open Gilbert Hills on Google Maps', now: '2026-12-03T15:00:00+05:30' }, { LING_API_KEY: 'k', LLM_PROVIDER: 'gemini', LLM_API_KEY: 'k' });
 globalThis.fetch = origFetch;
-check('server routes maps command without any model', r.provider === 'rules' && r.actions[0].tool === 'open_maps' && !called && /Tap Approve, then Open/.test(r.reply), JSON.stringify(r));
+check('server routes maps command without any model', r.provider === 'rules' && r.actions[0].tool === 'open_maps' && !called && /Tap Approve to open it/.test(r.reply), JSON.stringify(r));
 
 // link generation
 check('wa.me with number', whatsappUrl('919876543210', 'Hi there') === 'https://wa.me/919876543210?text=Hi%20there');
@@ -106,7 +106,7 @@ check('open youtube stays the app', first('open youtube')?.tool === 'open_app');
 check('javascript: and data: URLs are refused', routeApps('open javascript:alert(1)') === null && routeApps('open data:text/html,hi') === null);
 check('unknown bare word is not hijacked', routeApps('open xyz') === null);
 check('open_url validates', validateAction(first('open google.com')) !== null);
-check('open_url reply is honest', /Tap Approve, then Open/.test(appReply(routeApps('open google.com'))));
+check('open_url reply is honest', /Tap Approve to open it/.test(appReply(routeApps('open google.com'))));
 
 // ---- alarms ----
 check('"set an alarm for 6 am"', first('set an alarm for 6 am')?.tool === 'set_alarm' && first('set an alarm for 6 am').args.time === '06:00');

@@ -9,12 +9,12 @@ import OpenLink from './OpenLink.jsx';
 /** The chat transcript plus the live plan/result cards. Memoized: typing or live speech text in the
  *  command bar does not re-render it. */
 function resultLabel(outcomes) {
-  const ready = outcomes.filter((o) => o.ok && o.ready).length;
-  const done = outcomes.filter((o) => o.ok && !o.ready).length;
   const failed = outcomes.filter((o) => !o.ok).length;
-  if (ready && !done && !failed) return ready === 1 ? 'Ready to open' : `${ready} ready to open`;
-  if (ready) return `${done} done · ${ready} ready to open`;
-  if (failed) return `${done} of ${outcomes.length} done`;
+  const launched = outcomes.find((o) => o.launched);
+  const waiting = outcomes.filter((o) => o.ok && o.ready && !(o.launched && o.opened)).length;
+  if (failed === outcomes.length) return "Couldn't do that";
+  if (launched?.opened) return waiting ? 'Opened the first, more to open' : 'Opened';
+  if (waiting) return 'Not opened yet';
   return 'Done';
 }
 

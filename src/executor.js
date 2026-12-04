@@ -32,7 +32,6 @@ const handlers = {
   },
 
   async draft_email(args) {
-    if (nudgesOn()) schedulePush(emailNudgePush(args)); // "Did you send it?" banner in 30 min
     return { ready: true, link: { url: mailtoUrl(args), label: 'Open email draft', kind: 'mail' }, note: 'Opens your mail app with the draft. You press send.' };
   },
 
@@ -180,6 +179,7 @@ export async function runPlan(transcript, actions) {
       if (!h) throw new Error(`Unknown tool ${action.tool}`);
       const out = (await h(action.args)) || {};
       await db.timeline.update(rowId, { status: out.ready ? 'ready' : 'done', result: out.result || null, link: out.link || null, note: out.note || null, undo: out.undo || null, needNumber: out.needNumber || null });
+      if (action.tool === 'draft_email' && nudgesOn()) schedulePush(emailNudgePush(action.args)); // "Did you send it?" banner in 30 min
       outcomes.push({ ...out, ok: true, tool: action.tool, timelineId: rowId });
     } catch (e) {
       await db.timeline.update(rowId, { status: 'failed', error: e.message });
@@ -197,6 +197,52 @@ export async function markOpened(timelineId) {
 /** Calendar files are not links: this downloads the .ics. Other links are real <a href> elements. */
 export function openLink(link) {
   if (link?.kind === 'ics') downloadIcs(link.event);
+}
+
+export const LAUNCH_TOOLS = new Set(['send_message', 'open_maps', 'make_call', 'open_app', 'open_url', 'draft_email']);
+
+/**
+ * Launch another app from inside a tap. Call this synchronously from the click handler (before any await):
+ * Chrome only allows app launches during that tap's transient activation. https links use window.open so
+ * this page stays alive; tel:/sms:/mailto:/intent: use location.href.
+ * Returns a promise: true if the page lost focus/visibility within ~2.5s (the other app came forward),
+ * false if it stayed in front (the launch probably did not happen).
+ */
+export function launchLink(link) {
+  if (!link || link.kind === 'ics' || !link.url) return Promise.resolve(false);
+  let settle;
+  const done = new Promise((r) => (settle = r));
+  const left = () => settle(true);
+  const onVis = () => document.visibilityState === 'hidden' && left();
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('pagehide', left);
+  window.addEventListener('blur', left);
+  const timer = setTimeout(() => settle(false), 2500);
+  const cleanup = () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('pagehide', left);
+    window.removeEventListener('blur', left);
+  };
+  try {
+    if (/^https?:/i.test(link.url)) window.open(link.url, '_blank', 'noopener,noreferrer');
+    else window.location.href = link.url;
+  } catch {
+    settle(false);
+  }
+  return done.then((v) => (cleanup(), v));
+}
+
+/** Build the link for a launch action ahead of time (contact lookup is async), so Approve can launch instantly. */
+export async function prepareLaunch(action) {
+  const h = handlers[action.tool];
+  if (!h || !LAUNCH_TOOLS.has(action.tool)) return null;
+  try {
+    const out = await h(action.args);
+    return { link: out.link || null, needNumber: out.needNumber || null, note: out.note };
+  } catch {
+    return null;
+  }
 }
 
 /** Rebuild the link of a prepared action after the user saved a number. */

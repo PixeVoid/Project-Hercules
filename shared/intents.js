@@ -74,10 +74,10 @@ export function appClause(raw) {
 
   // ---- things a web app cannot do: say so, and offer the closest real action ----
   if ((m = /^(?:turn|switch|toggle)\s+(on|off)\s+(?:the\s+)?(wi-?fi|bluetooth|flash\s*light|torch|airplane\s+mode|mobile\s+data|data|hotspot|do\s+not\s+disturb|dnd|location|gps|brightness|volume)$/i.exec(t)))
-    return withReply([{ tool: 'open_app', args: { app: 'settings' } }], `I can't flip ${m[2].toLowerCase()} from a web app. I can open Settings so you can switch it ${m[1].toLowerCase()} yourself. Tap Approve, then Open.`);
+    return withReply([{ tool: 'open_app', args: { app: 'settings' } }], `I can't flip ${m[2].toLowerCase()} from a web app. I can open Settings so you can switch it ${m[1].toLowerCase()} yourself. Tap Approve to open it.`);
   if ((m = /^(?:pay|send(?:\s+money)?|transfer|give)\s+(?:(?:rs\.?|₹|inr)\s*)?(\d[\d,.]*)?\s*(?:rupees|rs|inr)?\s*(?:to\s+(.+?))?(?:\s+(?:on|via|using|through|with)\s+(gpay|google\s*pay|phonepe|phone\s*pe|paytm))?$/i.exec(t)) && (m[1] || /money/i.test(t))) {
     const app = m[3] ? appOf(m[3]) || 'gpay' : 'gpay';
-    return withReply([{ tool: 'open_app', args: { app } }], `I can't make payments for you. I can open ${APP_LABEL[app]} so you can pay${m[2] ? ` ${clean(m[2])}` : ''}${m[1] ? ` ${m[1]}` : ''} yourself. Tap Approve, then Open.`);
+    return withReply([{ tool: 'open_app', args: { app } }], `I can't make payments for you. I can open ${APP_LABEL[app]} so you can pay${m[2] ? ` ${clean(m[2])}` : ''}${m[1] ? ` ${m[1]}` : ''} yourself. Tap Approve to open it.`);
   }
   if (/^(?:take|click|snap|capture|shoot)\s+(?:a\s+|an\s+|my\s+)?(?:photo|picture|pic|selfie|snap)s?$/i.test(t)) return [{ tool: 'open_app', args: { app: 'camera' } }];
 
@@ -181,18 +181,19 @@ export const COMMAND_WORDS = /\b(open|google|visit|browse|website|chrome|launch|
 
 export const hostOf = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.hostname.includes('google.') && x.pathname === '/search' ? ` (search for “${x.searchParams.get('q')}”)` : ''); } catch { return u; } };
 
-/** Honest one-liner: nothing has happened yet, the user still taps Open. */
+/** Honest one-liner before Approve: nothing has happened yet. Approve itself opens the other app. */
 export function appReply(actions) {
   if (actions?.reply) return actions.reply;
   const a = actions[0];
   if (!a) return 'Got it.';
   const t = a.args;
-  if (a.tool === 'send_message') return `Ready to message ${t.to}. Tap Approve, then Open to continue in ${t.channel === 'sms' ? 'Messages' : t.channel === 'telegram' ? 'Telegram' : 'WhatsApp'}. You press send.`;
-  if (a.tool === 'open_maps') return `Ready to ${t.mode === 'navigate' ? 'navigate to' : 'search'} ${t.query} in Google Maps. Tap Approve, then Open.`;
-  if (a.tool === 'set_alarm') return `Alarm for ${t.time}${t.date === 'tomorrow' ? ' tomorrow' : ''}${t.label ? ` (${t.label})` : ''}. Tap Approve to set it. It rings with sound and vibration while the app is open, and sends a banner when closed.`;
-  if (a.tool === 'open_url') return `Ready to open ${hostOf(t.url)}. Tap Approve, then Open.`;
-  if (a.tool === 'make_call') return `Ready to call ${t.to}. Tap Approve, then Open to reach the dialer.`;
-  if (a.tool === 'open_app') return `Ready to open ${APP_LABEL[t.app] || t.app}${t.query ? ` for “${t.query}”` : ''}. Tap Approve, then Open.`;
+  const chan = t.channel === 'sms' ? 'Messages' : t.channel === 'telegram' ? 'Telegram' : 'WhatsApp';
+  if (a.tool === 'send_message') return `Message to ${t.to} on ${chan}${t.text ? `: “${t.text}”` : ''}. Tap Approve to open the chat, then press send.`;
+  if (a.tool === 'open_maps') return `Google Maps: ${t.mode === 'navigate' ? 'directions to' : 'search for'} ${t.query}. Tap Approve to open it.`;
+  if (a.tool === 'make_call') return `Call ${t.to}. Tap Approve to open the dialer, then press call.`;
+  if (a.tool === 'open_app') return `Open ${APP_LABEL[t.app] || t.app}${t.query ? ` for “${t.query}”` : ''}. Tap Approve to open it.`;
+  if (a.tool === 'open_url') return `Open ${hostOf(t.url)}. Tap Approve to open it.`;
+  if (a.tool === 'set_alarm') return `Alarm for ${t.time}${t.date === 'tomorrow' ? ' tomorrow' : ''}${t.label ? ` (${t.label})` : ''}. Tap Approve to set it. It rings while the app is open and sends a banner when closed.`;
   return 'Got it.';
 }
 

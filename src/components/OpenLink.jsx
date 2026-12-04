@@ -22,7 +22,7 @@ export default function OpenLink({ link, timelineId, primary, small, className =
     );
   }
   return (
-    <a href={link.url} {...(link.newTab ? { target: '_blank' } : {})} rel="noopener noreferrer" className={cls} onClick={opened}>
+    <a href={link.url} {...(link.newTab || /^https?:/i.test(link.url) ? { target: '_blank' } : {})} rel="noopener noreferrer" className={cls} onClick={opened}>
       {link.label}
       <ArrowUpRight className="size-3.5" />
     </a>

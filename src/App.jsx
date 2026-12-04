@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { askAgent } from './agent.js';
-import { runPlan } from './executor.js';
+import { runPlan, launchLink, prepareLaunch, markOpened, LAUNCH_TOOLS } from './executor.js';
 import { useSpeech } from './hooks/useSpeech.js';
 import { useReminders, ensureNotificationPermission } from './hooks/useReminders.js';
 import { enablePush, pushEnabled, pushSupported } from './push.js';
@@ -208,9 +208,34 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Links for launch actions (WhatsApp, Maps, ...) are built while the plan is on screen, so that Approve can
+  // launch the app synchronously inside the tap, which is the only time Chrome allows it.
+  const preparedRef = useRef(new Map());
+  useEffect(() => {
+    if (phase !== 'plan' || !turn?.actions) return;
+    let alive = true;
+    for (const a of turn.actions) {
+      if (!LAUNCH_TOOLS.has(a.tool)) continue;
+      const sig = JSON.stringify(a.args);
+      const cur = preparedRef.current.get(a._key);
+      if (cur && cur.sig === sig) continue;
+      prepareLaunch({ tool: a.tool, args: a.args }).then((prep) => alive && preparedRef.current.set(a._key, { sig, prep }));
+    }
+    return () => {
+      alive = false;
+    };
+  }, [turn, phase]);
+
   const approve = async () => {
-    const actions = stripKeys(turn.actions);
-    const needsNotif = actions.some((a) => a.tool === 'create_reminder' || a.tool === 'set_timer');
+    const keyed = turn.actions;
+    const actions = stripKeys(keyed);
+    // 1) Launch the first launch action right now, inside the tap (no await before this line).
+    let launch = null;
+    for (let i = 0; i < keyed.length && !launch; i++) {
+      const p = preparedRef.current.get(keyed[i]._key);
+      if (LAUNCH_TOOLS.has(keyed[i].tool) && p?.prep?.link && p.sig === JSON.stringify(keyed[i].args)) launch = { index: i, done: launchLink(p.prep.link) };
+    }
+    const needsNotif = !launch && actions.some((a) => a.tool === 'create_reminder' || a.tool === 'set_timer');
     let askingPerm = false;
     if (needsNotif && !pushEnabled()) {
       // Ask once per reminder while notifications are off: try full push (works when the app is closed),
@@ -232,11 +257,16 @@ export default function App() {
     }
     setPhase('running');
     const { outcomes } = await runPlan(turn.transcript, actions);
+    if (launch) {
+      // Honest status: "opened" only if this page really lost focus/visibility (the other app came forward).
+      const opened = await launch.done;
+      outcomes[launch.index] = { ...outcomes[launch.index], launched: true, opened };
+      if (opened) markOpened(outcomes[launch.index].timelineId);
+    }
     navigator.vibrate?.(30);
     setResult({ transcript: turn.transcript, actions, outcomes });
-    await saveMsgs([{ role: 'result', actions, outcomes: outcomes.map((o) => ({ ok: o.ok, ready: !!o.ready, error: o.error, note: o.note, link: o.link ? { url: o.link.url, label: o.link.label, kind: o.link.kind, event: o.link.event, alt: o.link.alt } : null, needNumber: o.needNumber || null, timelineId: o.timelineId })) }]);
+    await saveMsgs([{ role: 'result', actions, outcomes: outcomes.map((o) => ({ ok: o.ok, ready: !!o.ready, launched: !!o.launched, opened: !!o.opened, error: o.error, note: o.note, link: o.link ? { url: o.link.url, label: o.link.label, kind: o.link.kind, event: o.link.event, alt: o.link.alt } : null, needNumber: o.needNumber || null, timelineId: o.timelineId })) }]);
     setPhase('result');
-    // Nothing opens automatically: browsers block app launches that are not a direct tap. The result card has a clear Open button.
   };
 
   const cancel = () => {
