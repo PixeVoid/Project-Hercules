@@ -76,7 +76,39 @@ async function postJSON(url, headers, body, timeoutMs = TIMEOUT_MS) {
   }
 }
 
+const LING_BASE = 'https://api.ant-ling.com';
+
 const providers = {
+  // Ant Group Ling: OpenAI-compatible chat/completions. Thinking is on by default, so turn it off for speed.
+  // tool_choice is not documented, so it is never sent; temperature is capped at 1.0.
+  async ling({ key, model, system, text, baseUrl, noTools, maxTokens }) {
+    const body = {
+      model,
+      temperature: 0.3,
+      thinking: { type: 'disabled' },
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: text },
+      ],
+    };
+    if (maxTokens) body.max_tokens = maxTokens;
+    if (!noTools) body.tools = ALL_TOOLS.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.parameters } }));
+    const data = await postJSON(`${baseUrl || LING_BASE}/v1/chat/completions`, { authorization: `Bearer ${key}` }, body);
+    const msg = data.choices?.[0]?.message || {};
+    return {
+      reply: (msg.content || '').trim(),
+      calls: (msg.tool_calls || []).map((c) => {
+        let args = {};
+        try {
+          args = JSON.parse(c.function.arguments || '{}');
+        } catch {
+          /* dropped by validation */
+        }
+        return { tool: c.function.name, args };
+      }),
+    };
+  },
+
   async anthropic({ key, model, system, text, forceTool, baseUrl }) {
     const data = await postJSON(
       `${baseUrl || 'https://api.anthropic.com'}/v1/messages`,
@@ -150,6 +182,44 @@ const providers = {
   },
 };
 
+const COMMANDISH = /\b(remind|reminder|e-?mail|mail|add|put|schedule|meeting|meet|timer|set|call|buy|pack|directions|navigate|whatsapp|sms|text|message|note|task|todo|list|calendar|alarm|book|cancel|move|change|make it|yaad|dilana|kal|baje)\b/i;
+
+/** True for ordinary conversation: nothing the rule-based planner or a command word would turn into an action. */
+function looksLikeChat(text, now, recent, userName) {
+  return !COMMANDISH.test(text) && mockPlan(text, { now, recent, userName }).actions.length === 0;
+}
+
+function lingConfig(env) {
+  const key = env.LING_API_KEY;
+  if (!key || env.LING_MODE === 'off') return null;
+  return {
+    key,
+    model: env.LING_MODEL || 'Ling-3.0-flash',
+    baseUrl: env.LING_BASE_URL ? env.LING_BASE_URL.replace(/\/+$/, '') : undefined,
+    mode: env.LING_MODE === 'agent' ? 'agent' : 'chat',
+  };
+}
+
+/** One quick conversational reply from Ling (no tools). Returns null on any failure so the caller can fall back. */
+async function lingChat(ling, { text, userName, env }) {
+  if ((cooldown.get(ling.model) || 0) > Date.now()) return null;
+  TIMEOUT_MS = Number(env.LING_TIMEOUT_MS) || 4000;
+  try {
+    const out = await providers.ling({
+      ...ling,
+      noTools: true,
+      maxTokens: 300,
+      system: `You are Talk-to-Do, a friendly, brief voice assistant on the user's phone. The user's name is ${userName}. Reply in one to three short sentences, in the user's language. You can set reminders, add tasks and list items, draft emails, add calendar events, set timers and open maps; if it fits, mention one example the user could say. Never claim you already did something.`,
+      text,
+    });
+    return out.reply || null;
+  } catch (e) {
+    cooldown.set(ling.model, Date.now() + 60000);
+    console.warn(`[agent] ${ling.model} chat failed: ${e.name === 'AbortError' ? 'timeout' : e.message.slice(0, 80)}`);
+    return null;
+  }
+}
+
 /**
  * Plan actions for a request body.
  * body: { text, now, timezone, recent, mode?: 'plan'|'brief', day?, mock? }
@@ -166,6 +236,29 @@ export async function plan(body, env = process.env) {
   const key = env.LLM_API_KEY || env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY || env.OPENAI_API_KEY;
 
   if (mode === 'plan' && !text) return { reply: 'Say or type what you need.', actions: [], provider: 'none' };
+
+  // Ling (fast) for ordinary conversation. Commands still go to the tool-calling planner below.
+  const ling = body?.mock ? null : lingConfig(env);
+  if (ling && mode === 'plan' && looksLikeChat(text, now, recent, userName)) {
+    const reply = await lingChat(ling, { text, userName, env });
+    if (reply) return { reply, actions: [], provider: 'ling', model: ling.model };
+  }
+
+  // Optional: let Ling plan tool calls first (LING_MODE=agent), falling through to the main chain on any problem.
+  if (ling && ling.mode === 'agent' && mode === 'plan' && (cooldown.get(ling.model) || 0) < Date.now()) {
+    TIMEOUT_MS = Number(env.LING_TIMEOUT_MS) || 4000;
+    try {
+      const out = await providers.ling({ ...ling, system: buildSystemPrompt({ now, timezone, recent, userName, mode, day: body.day }), text });
+      const actions = out.calls.map(validateAction).filter(Boolean);
+      if (actions.length || out.reply) {
+        const ask = actions.find((a) => a.tool === 'ask_user');
+        return { reply: ask?.args.question || out.reply || (actions.length === 1 ? 'Got it, 1 thing.' : `Got it, ${actions.length} things.`), actions: ask ? [ask] : actions, provider: 'ling', model: ling.model };
+      }
+    } catch (e) {
+      cooldown.set(ling.model, Date.now() + 60000);
+      console.warn(`[agent] ${ling.model} plan failed: ${e.name === 'AbortError' ? 'timeout' : e.message.slice(0, 80)}`);
+    }
+  }
 
   const useMock = body?.mock || provider === 'mock' || !key || !providers[provider];
   if (useMock) {
