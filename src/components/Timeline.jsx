@@ -2,16 +2,19 @@ import { memo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { formatDistanceToNow } from 'date-fns';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Undo2 } from 'lucide-react';
+import { Undo2 } from 'lucide-react';
 import { PulseIcon as History } from './Icons.jsx';
 import { db } from '../db.js';
 import { describe, TINT } from '../toolMeta.js';
-import { canUndo, openLink, undoEntry } from '../executor.js';
+import { canUndo, undoEntry } from '../executor.js';
+import OpenLink from './OpenLink.jsx';
 
 const STATUS = {
   done: 'bg-[#e3ebdc] text-[#4f6b45] dark:bg-[#4f6b45]/30 dark:text-[#b9d3ad]',
   failed: 'bg-[#f3dcd8] text-[#a23b2e]',
   planned: 'bg-brand-100 text-brand-700',
+  ready: 'bg-brand-100 text-brand-700',
+  opened: 'bg-[#e1e9ee] text-[#4a6a7d] dark:bg-[#4a6a7d]/30 dark:text-[#b4cfde]',
   undone: 'bg-ink-100 text-ink-500 dark:bg-white/10 dark:text-ink-400',
 };
 
@@ -52,12 +55,8 @@ function Timeline() {
                     <p className={`truncate text-sm font-semibold ${row.status === 'undone' ? 'text-ink-400 line-through' : ''}`}>{d.title}</p>
                     <p className="truncate text-xs text-ink-500 dark:text-ink-400">{row.error || row.note || d.detail}</p>
                   </div>
-                  <span className={`chip ${STATUS[row.status]}`}>{row.status}</span>
-                  {row.link && row.status === 'done' && (
-                    <button type="button" aria-label="Open again" className="grid size-8 place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:hover:bg-white/10" onClick={() => openLink(row.link)}>
-                      <ArrowUpRight className="size-4" />
-                    </button>
-                  )}
+                  <span className={`chip ${STATUS[row.status]}`}>{row.status === 'ready' ? 'not opened' : row.status}</span>
+                  {row.link && ['done', 'ready', 'opened'].includes(row.status) && <OpenLink link={row.link} timelineId={row.id} small />}
                   {canUndo(row) && (
                     <button type="button" aria-label="Undo" className="grid size-8 place-items-center rounded-full text-brand-700 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-white/5" onClick={() => undoEntry(row)}>
                       <Undo2 className="size-4" />

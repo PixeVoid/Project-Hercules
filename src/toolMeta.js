@@ -1,4 +1,4 @@
-import { BellIcon as Bell, CheckCircleIcon as CheckCircle2, BasketIcon as ShoppingBasket, MailIcon as Mail, CalendarIcon as CalendarDays, PencilIcon as Pencil, ChatIcon as MessageCircle, TimerIcon as Timer, PinIcon as MapPin, HelpIcon as CircleHelp, SunIcon as Sun, SuitcaseIcon as Luggage, GiftIcon as Gift, NoteIcon as NotebookPen } from './components/Icons.jsx';
+import { BellIcon as Bell, CheckCircleIcon as CheckCircle2, BasketIcon as ShoppingBasket, MailIcon as Mail, CalendarIcon as CalendarDays, PencilIcon as Pencil, ChatIcon as MessageCircle, TimerIcon as Timer, PinIcon as MapPin, HelpIcon as CircleHelp, SunIcon as Sun, SuitcaseIcon as Luggage, GiftIcon as Gift, NoteIcon as NotebookPen, PhoneIcon as Phone, AppsIcon as Apps } from './components/Icons.jsx';
 import { format, isToday, isTomorrow, differenceInCalendarDays } from 'date-fns';
 
 export function when(iso) {
@@ -23,6 +23,8 @@ export const TOOL_META = {
   send_message: { icon: MessageCircle, label: 'Message', tint: 'sage' },
   set_timer: { icon: Timer, label: 'Timer', tint: 'orange' },
   open_maps: { icon: MapPin, label: 'Maps', tint: 'sky' },
+  make_call: { icon: Phone, label: 'Call', tint: 'sage' },
+  open_app: { icon: Apps, label: 'Open app', tint: 'sky' },
   ask_user: { icon: CircleHelp, label: 'Question', tint: 'sand' },
   summarize_day: { icon: Sun, label: 'Your day', tint: 'orange' },
 };
@@ -62,11 +64,15 @@ export function describe({ tool, args = {} }) {
       return { ...meta, title: args._name ? `Change “${args._name}”` : `Change ${String(args.item_type).replace('_', ' ')} #${args.item_id}`, detail: parts.join(', ') };
     }
     case 'send_message':
-      return { ...meta, title: args.text, detail: `${args.channel === 'whatsapp' ? 'WhatsApp' : 'SMS'}${args.to ? ` to ${args.to}` : ''}` };
+      return { ...meta, title: args.text || `Chat with ${args.to}`, detail: `${args.channel === 'whatsapp' ? 'WhatsApp' : args.channel === 'telegram' ? 'Telegram' : 'SMS'}${args.to ? ` to ${args.to}` : ''}` };
+    case 'make_call':
+      return { ...meta, title: args.to, detail: 'Phone call' };
+    case 'open_app':
+      return { ...meta, title: `${args.app.charAt(0).toUpperCase()}${args.app.slice(1)}${args.query ? `: ${args.query}` : ''}`, detail: 'Open the app' };
     case 'set_timer':
       return { ...meta, title: args.label ? `${args.label}` : `${args.minutes} min timer`, detail: `${args.minutes} min` };
     case 'open_maps':
-      return { ...meta, title: args.query, detail: 'Google Maps' };
+      return { ...meta, title: args.query, detail: args.mode === 'navigate' ? 'Navigate in Google Maps' : 'Show in Google Maps' };
     case 'ask_user':
       return { ...meta, title: args.question, detail: '' };
     case 'summarize_day':

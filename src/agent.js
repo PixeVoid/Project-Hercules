@@ -2,6 +2,7 @@
 // network or the LLM fails, or when ?mock=1 is in the URL.
 import { mockPlan, mockBrief } from '../shared/mock.js';
 import { validateAction } from '../shared/tools.js';
+import { routeApps, appReply } from '../shared/intents.js';
 import { recentItems } from './db.js';
 import { localIso } from './time.js';
 
@@ -39,6 +40,9 @@ async function call(body) {
 
 /** Ask the agent to plan actions for `text`. Returns { reply, actions, mock, fallbackReason? } */
 export async function askAgent(text) {
+  // App-launch commands are routed by rules on the device: instant, offline, and identical every time.
+  const routed = routeApps(text);
+  if (routed) return { reply: appReply(routed), actions: routed.map(validateAction).filter(Boolean), provider: 'rules' };
   const recent = await recentItems();
   const body = {
     text,

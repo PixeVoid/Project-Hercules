@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import NotifySettings from './NotifySettings.jsx';
+import { defaultCountryCode, setDefaultCountryCode } from '../contacts.js';
 import { resetAll } from '../db.js';
 import { seedDemo } from '../demo.js';
 
@@ -57,6 +58,13 @@ export default function SettingsSheet({ settings, setSettings, onClose, notify }
               <option value="en-GB">English (UK)</option>
               <option value="hi-IN">Hindi / Hinglish</option>
             </select>
+          </label>
+          <label className={row}>
+            <div>
+              <span className="text-sm font-medium">Default country code</span>
+              <p className="text-xs text-ink-400">Used for numbers saved without one (WhatsApp needs it).</p>
+            </div>
+            <input className={`${input} w-20 text-center`} inputMode="numeric" defaultValue={`+${defaultCountryCode()}`} onChange={(e) => setDefaultCountryCode(e.target.value)} aria-label="Default country code" />
           </label>
           <div className={row}>
             <span className="text-sm font-medium">Dark mode</span>

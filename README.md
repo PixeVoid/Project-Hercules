@@ -49,5 +49,20 @@ Editing, deleting, completing or snoozing an item invalidates the queued message
 - Push needs HTTPS (or localhost). Force-stopping the app or "battery optimization" can delay delivery on some Android phones.
 - Anyone who knows a device id could schedule pushes to that device; ids are random 122-bit UUIDs and never shown.
 
+## Launching other apps (what a web app can and cannot do)
+
+Commands like "send hi to Riya on WhatsApp", "open Gilbert Hills on Google Maps", "navigate to the airport", "call mom",
+"play lofi on YouTube" or "open Spotify" are routed by rules in `shared/intents.js` (no model, works offline). The app
+**prepares** the action; you tap **Open** and the installed app launches (WhatsApp, Telegram, Messages, Google Maps,
+Phone, YouTube, Spotify, Instagram, Gmail, Google Pay and more) through normal links and Android intents.
+
+Limits, by design of the web platform on Android:
+- A web app **cannot send a WhatsApp/SMS/Telegram message by itself**. It opens the chat with the text filled in and you press send. It never says "sent".
+- Apps only launch from a **real tap**, so the Open button is required (browsers block automatic launches).
+- It **cannot read your contacts silently**. Pick a contact once with the system picker (Android Chrome) or type the number; it is remembered on the device. Without a number, WhatsApp opens its own contact chooser with the text filled in.
+- It cannot read what happens inside the other app, so it cannot know whether you actually sent the message.
+- Camera / Settings / Calculator / Clock use Android intents and may be blocked by some Chrome versions or phones.
+- UPI payments are not automated: it can open Google Pay / PhonePe / Paytm, but you make the payment there.
+
 ## Tools
 create_reminder, add_task, add_to_list, draft_email, add_calendar_event, update_item (follow-ups), send_message, set_timer, open_maps, ask_user, summarize_day.

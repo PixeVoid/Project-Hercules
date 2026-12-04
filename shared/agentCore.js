@@ -4,6 +4,7 @@
 
 import { ALL_TOOLS, validateAction } from './tools.js';
 import { mockPlan, mockBrief } from './mock.js';
+import { routeApps, appReply, COMMAND_WORDS } from './intents.js';
 
 const DEFAULT_MODELS = {
   anthropic: 'claude-haiku-5-5',
@@ -27,6 +28,7 @@ Rules:
 - "Call X" or "buy X" with a time is a reminder; things to get from a shop go on the "groceries" list unless another list is named.
 - Tasks with words like urgent/ASAP/important get priority "high".
 - The user may speak Hindi or Hinglish ("kal" = tomorrow, "subah" = morning, "shaam" = evening, "raat" = night, "baje" = o'clock, "yaad dilana" = remind). Write item text in English.
+- Launching other apps: use send_message (WhatsApp/Telegram/SMS), open_maps (mode navigate for directions), make_call, open_app. These only PREPARE the action; the user taps Open. Never say you opened, sent or called anything.
 - Only use the tools provided. Never answer with plain text when a tool fits.
 - For follow-ups like "make it 9am", "move that to Saturday", "actually 7", use update_item on the matching recent item. Keep the item's date unless a new day is given.
 - If a required detail is truly missing and cannot be reasonably guessed, call ask_user with ONE question instead of guessing. Do not ask when a sensible default exists.
@@ -182,7 +184,7 @@ const providers = {
   },
 };
 
-const COMMANDISH = /\b(remind|reminder|e-?mail|mail|add|put|schedule|meeting|meet|timer|set|call|buy|pack|directions|navigate|whatsapp|sms|text|message|note|task|todo|list|calendar|alarm|book|cancel|move|change|make it|yaad|dilana|kal|baje)\b/i;
+const COMMANDISH = COMMAND_WORDS;
 
 /** True for ordinary conversation: nothing the rule-based planner or a command word would turn into an action. */
 function looksLikeChat(text, now, recent, userName) {
@@ -209,7 +211,7 @@ async function lingChat(ling, { text, userName, env }) {
       ...ling,
       noTools: true,
       maxTokens: 300,
-      system: `You are Talk-to-Do, a friendly, brief voice assistant on the user's phone. The user's name is ${userName}. Reply in one to three short sentences, in the user's language. You can set reminders, add tasks and list items, draft emails, add calendar events, set timers and open maps; if it fits, mention one example the user could say. Never claim you already did something.`,
+      system: `You are Talk-to-Do, a friendly, brief voice assistant on the user's phone. The user's name is ${userName}. Reply in one to three short sentences, in the user's language. You can set reminders, add tasks and list items, draft emails, add calendar events, set timers and open maps; if it fits, mention one example the user could say. Never claim you opened, sent, called or did anything; you cannot launch apps from chat. If the user asks to open an app, send a message or navigate, tell them to say it as a command like "open Gilbert Hills on Maps".`,
       text,
     });
     return out.reply || null;
@@ -236,6 +238,12 @@ export async function plan(body, env = process.env) {
   const key = env.LLM_API_KEY || env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY || env.OPENAI_API_KEY;
 
   if (mode === 'plan' && !text) return { reply: 'Say or type what you need.', actions: [], provider: 'none' };
+
+  // Commands that launch other apps are routed by rules, never by a model: instant, free and the same every time.
+  if (mode === 'plan') {
+    const routed = routeApps(text);
+    if (routed) return { reply: appReply(routed), actions: routed, provider: 'rules' };
+  }
 
   // Ling (fast) for ordinary conversation. Commands still go to the tool-calling planner below.
   const ling = body?.mock ? null : lingConfig(env);

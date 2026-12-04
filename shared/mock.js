@@ -111,7 +111,11 @@ function splitItems(s) {
     .filter(Boolean);
 }
 
+import { appClause } from './intents.js';
+
 function planClause(raw, ctx) {
+  const viaApp = appClause(raw);
+  if (viaApp) return viaApp;
   const c = clean(raw.replace(/^(please|also|can you|could you|i need you to)\s+/i, ''));
   const lc = c.toLowerCase();
   let m;

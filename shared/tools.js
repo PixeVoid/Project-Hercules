@@ -101,15 +101,15 @@ export const STRETCH_TOOLS = [
   },
   {
     name: 'send_message',
-    description: 'Draft a WhatsApp or SMS message for the user to send.',
+    description: 'Prepare a WhatsApp, Telegram or SMS message for the user to send. It opens the chat with the text filled in; the user taps send. Never say it was sent.',
     parameters: {
       type: 'object',
       properties: {
-        channel: { type: 'string', enum: ['whatsapp', 'sms'] },
+        channel: { type: 'string', enum: ['whatsapp', 'telegram', 'sms'] },
         to: { type: 'string', description: 'Phone number if known, else name.' },
         text: { type: 'string' },
       },
-      required: ['channel', 'text'],
+      required: ['channel', 'to'],
     },
   },
   {
@@ -123,11 +123,28 @@ export const STRETCH_TOOLS = [
   },
   {
     name: 'open_maps',
-    description: 'Open a map search or directions.',
+    description: 'Prepare Google Maps for a place search or turn-by-turn navigation. The user taps Open to launch it.',
     parameters: {
       type: 'object',
-      properties: { query: { type: 'string' } },
+      properties: { query: { type: 'string' }, mode: { type: 'string', enum: ['search', 'navigate'], description: 'navigate for directions / take me to; search to show a place.' } },
       required: ['query'],
+    },
+  },
+  {
+    name: 'make_call',
+    description: 'Prepare a phone call to a contact name or number. Opens the dialer; the user taps call.',
+    parameters: { type: 'object', properties: { to: { type: 'string', description: 'Contact name or phone number.' } }, required: ['to'] },
+  },
+  {
+    name: 'open_app',
+    description: 'Prepare to open an installed app (optionally with a search or play query). The user taps Open to launch it.',
+    parameters: {
+      type: 'object',
+      properties: {
+        app: { type: 'string', enum: ['whatsapp', 'telegram', 'youtube', 'spotify', 'instagram', 'gmail', 'chrome', 'camera', 'settings', 'gpay', 'phonepe', 'paytm', 'photos', 'playstore', 'calculator', 'clock', 'dialer'] },
+        query: { type: 'string', description: 'Optional search or song/video to look for (youtube, spotify, instagram).' },
+      },
+      required: ['app'],
     },
   },
   {

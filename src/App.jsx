@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { askAgent } from './agent.js';
-import { runPlan, openLink } from './executor.js';
+import { runPlan } from './executor.js';
 import { useSpeech } from './hooks/useSpeech.js';
 import { useReminders, ensureNotificationPermission } from './hooks/useReminders.js';
 import { enablePush, pushEnabled, pushSupported } from './push.js';
@@ -19,8 +19,6 @@ import ListsView from './components/ListsView.jsx';
 import Dashboard, { speak } from './components/TodayView.jsx';
 import SettingsSheet from './components/SettingsSheet.jsx';
 
-// Calendar files are not auto-opened: a download per approve is noisy, so it has its own button.
-const LINK_TOOLS = new Set(['draft_email', 'send_message', 'open_maps']);
 let keySeq = 0;
 const withKeys = (actions) => actions.map((a) => ({ ...a, _key: ++keySeq }));
 const stripKeys = (actions) => actions.map(({ _key, ...a }) => a);
@@ -70,18 +68,24 @@ export default function App() {
   const chat = useLiveQuery(() => (chatId ? db.chats.get(chatId) : null), [chatId]);
   const messages = chat?.messages || [];
 
-  const saveMsgs = useCallback(async (msgs) => {
-    const now = Date.now();
-    const stamped = msgs.map((m) => ({ ...m, ts: now }));
-    if (!chatIdRef.current) {
-      const first = stamped.find((m) => m.role === 'user')?.text || 'New chat';
-      const id = await db.chats.add({ title: first.slice(0, 80), messages: stamped, createdAt: now, updatedAt: now });
-      chatIdRef.current = id;
-      setChatId(id);
-    } else {
-      const cur = await db.chats.get(chatIdRef.current);
-      await db.chats.update(chatIdRef.current, { messages: [...(cur?.messages || []), ...stamped], updatedAt: now });
-    }
+  // Saves are serialized: two overlapping read-modify-write updates could drop or reorder messages.
+  const saveChain = useRef(Promise.resolve());
+  const saveMsgs = useCallback((msgs) => {
+    const run = async () => {
+      const now = Date.now();
+      const stamped = msgs.map((m) => ({ ...m, ts: now }));
+      if (!chatIdRef.current) {
+        const first = stamped.find((m) => m.role === 'user')?.text || 'New chat';
+        const id = await db.chats.add({ title: first.slice(0, 80), messages: stamped, createdAt: now, updatedAt: now });
+        chatIdRef.current = id;
+        setChatId(id);
+      } else {
+        const cur = await db.chats.get(chatIdRef.current);
+        await db.chats.update(chatIdRef.current, { messages: [...(cur?.messages || []), ...stamped], updatedAt: now });
+      }
+    };
+    saveChain.current = saveChain.current.then(run, run);
+    return saveChain.current;
   }, []);
 
   const newChat = useCallback(() => {
@@ -230,12 +234,9 @@ export default function App() {
     const { outcomes } = await runPlan(turn.transcript, actions);
     navigator.vibrate?.(30);
     setResult({ transcript: turn.transcript, actions, outcomes });
-    await saveMsgs([{ role: 'result', actions, outcomes: outcomes.map((o) => ({ ok: o.ok, error: o.error, note: o.note })) }]);
+    await saveMsgs([{ role: 'result', actions, outcomes: outcomes.map((o) => ({ ok: o.ok, ready: !!o.ready, error: o.error, note: o.note, link: o.link ? { url: o.link.url, label: o.link.label, kind: o.link.kind, event: o.link.event, alt: o.link.alt } : null, needNumber: o.needNumber || null, timelineId: o.timelineId })) }]);
     setPhase('result');
-    // Open the first draft (mail / message / maps / calendar) right away, like the demo promises.
-    // Skipped while the notification prompt is up so it isn't dismissed.
-    const first = outcomes.find((o, i) => o.ok && o.link && LINK_TOOLS.has(actions[i].tool));
-    if (first && !askingPerm) setTimeout(() => openLink(first.link), 350);
+    // Nothing opens automatically: browsers block app launches that are not a direct tap. The result card has a clear Open button.
   };
 
   const cancel = () => {

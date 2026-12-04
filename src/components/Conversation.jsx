@@ -4,9 +4,20 @@ import { describe, TINT } from '../toolMeta.js';
 import { ChatIcon as MessagesSquare, HelpIcon as HelpCircle } from './Icons.jsx';
 import PlanCard from './PlanCard.jsx';
 import ResultCard from './ResultCard.jsx';
+import OpenLink from './OpenLink.jsx';
 
 /** The chat transcript plus the live plan/result cards. Memoized: typing or live speech text in the
  *  command bar does not re-render it. */
+function resultLabel(outcomes) {
+  const ready = outcomes.filter((o) => o.ok && o.ready).length;
+  const done = outcomes.filter((o) => o.ok && !o.ready).length;
+  const failed = outcomes.filter((o) => !o.ok).length;
+  if (ready && !done && !failed) return ready === 1 ? 'Ready to open' : `${ready} ready to open`;
+  if (ready) return `${done} done · ${ready} ready to open`;
+  if (failed) return `${done} of ${outcomes.length} done`;
+  return 'Done';
+}
+
 function Conversation({ hasTitle, messages, phase, thinking, turn, result, onChangeActions, onApprove, onCancel, onDone }) {
   const lastIdx = messages.length - 1;
   return (
@@ -25,7 +36,8 @@ function Conversation({ hasTitle, messages, phase, thinking, turn, result, onCha
             </div>
           );
         if (m.role === 'assistant') {
-          const hideActions = (live && (phase === 'plan' || phase === 'running')) || (i === lastIdx - 1 && phase === 'result');
+          // Planned actions are shown once: in the live plan card, then in the result. Only a plan that was never run stays visible here.
+          const hideActions = !live || phase === 'plan' || phase === 'running' || phase === 'result';
           return (
             <div key={i} className="mr-10 grid justify-self-start gap-2">
               {m.text && (
@@ -34,7 +46,12 @@ function Conversation({ hasTitle, messages, phase, thinking, turn, result, onCha
                   {m.text}
                 </div>
               )}
-              {!hideActions && m.actions?.length > 0 && <ActionChips actions={m.actions} />}
+              {!hideActions && m.actions?.length > 0 && (
+                <>
+                  <p className="px-1 text-xs font-semibold text-ink-400">Planned, not run</p>
+                  <ActionChips actions={m.actions} />
+                </>
+              )}
             </div>
           );
         }
@@ -43,7 +60,7 @@ function Conversation({ hasTitle, messages, phase, thinking, turn, result, onCha
         return (
           <div key={i} className="mr-10 justify-self-start">
             <p className="mb-1 px-1 text-xs font-semibold text-ink-500">
-              {m.outcomes.filter((o) => o.ok).length}/{m.outcomes.length} done
+              {resultLabel(m.outcomes)}
             </p>
             <ActionChips actions={m.actions} outcomes={m.outcomes} />
           </div>
@@ -100,6 +117,7 @@ export function ActionChips({ actions, outcomes }) {
               <p className={`truncate text-sm font-semibold ${o && !o.ok ? 'text-red-600' : ''}`}>{d.title}</p>
               <p className="truncate text-xs text-ink-500">{o && !o.ok ? o.error : d.detail}</p>
             </div>
+            {o?.ok && o.link && <OpenLink link={o.link} timelineId={o.timelineId} primary={!!o.ready} small />}
           </li>
         );
       })}

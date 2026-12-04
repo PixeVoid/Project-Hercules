@@ -1,7 +1,8 @@
 // Runs approved tool calls on the phone and records each one in the timeline.
 import { db } from './db.js';
 import { downloadIcs, googleCalendarUrl, endOf } from './tools/calendar.js';
-import { mailtoUrl, messageUrl, mapsUrl } from './tools/links.js';
+import { mailtoUrl, whatsappUrl, telegramUrl, smsUrl, telUrl, mapsUrl, appLink, appLabel } from './tools/links.js';
+import { findContact } from './contacts.js';
 import { emailNudgePush, nudgesOn, schedulePush } from './push.js';
 
 const now = () => Date.now();
@@ -32,7 +33,7 @@ const handlers = {
 
   async draft_email(args) {
     if (nudgesOn()) schedulePush(emailNudgePush(args)); // "Did you send it?" banner in 30 min
-    return { link: { url: mailtoUrl(args), label: 'Open email draft', kind: 'mail' } };
+    return { ready: true, link: { url: mailtoUrl(args), label: 'Open email draft', kind: 'mail' }, note: 'Opens your mail app with the draft. You press send.' };
   },
 
   async add_calendar_event(args) {
@@ -51,12 +52,44 @@ const handlers = {
     };
   },
 
-  async send_message(args) {
-    return { link: { url: messageUrl(args), label: args.channel === 'whatsapp' ? 'Open WhatsApp' : 'Open Messages', kind: 'msg' } };
+  // The handlers below only PREPARE something another app finishes. They return `ready` (not "done"): the
+  // user taps the Open link, and nothing is claimed as sent until they do.
+  async send_message({ channel, to, text }) {
+    const c = await findContact(to);
+    const phone = c?.phone || '';
+    const link =
+      channel === 'telegram'
+        ? { url: telegramUrl(phone, text), label: 'Open Telegram', kind: 'msg' }
+        : channel === 'sms'
+          ? { url: smsUrl(phone, text), label: 'Open Messages', kind: 'msg' }
+          : { url: whatsappUrl(phone, text), label: 'Open WhatsApp', kind: 'msg' };
+    const app = channel === 'sms' ? 'Messages' : channel === 'telegram' ? 'Telegram' : 'WhatsApp';
+    return {
+      ready: true,
+      link,
+      needNumber: phone ? null : { name: to, channel },
+      note: phone ? `Chat with ${to} opens with your message filled in. You press send in ${app}.` : `No number saved for ${to}. Open ${app} and pick them there, or save the number below.`,
+    };
   },
 
-  async open_maps(args) {
-    return { link: { url: mapsUrl(args), label: 'Open Maps', kind: 'maps' } };
+  async make_call({ to }) {
+    const c = await findContact(to);
+    return {
+      ready: true,
+      link: { url: telUrl(c?.phone || ''), label: c?.phone ? 'Call' : 'Open dialer', kind: 'tel' },
+      needNumber: c?.phone ? null : { name: to, channel: 'call' },
+      note: c?.phone ? `Opens the dialer for ${to}. You press call.` : `No number saved for ${to}. The dialer opens empty, or save the number below.`,
+    };
+  },
+
+  async open_maps({ query, mode }) {
+    return { ready: true, link: { url: mapsUrl({ query, mode }), label: mode === 'navigate' ? 'Start navigation' : 'Open Google Maps', kind: 'maps' }, note: mode === 'navigate' ? 'Opens Google Maps with directions ready. You press Start.' : 'Opens Google Maps at this place.' };
+  },
+
+  async open_app({ app, query }) {
+    const link = appLink(app, query);
+    if (!link) throw new Error(`${appLabel(app)} can only be opened from an Android phone.`);
+    return { ready: true, link: { ...link, kind: 'app' }, note: link.bestEffort ? `${appLabel(app)} may be blocked by your browser; if nothing happens, open it from your home screen.` : `Opens ${appLabel(app)}${query ? ` for “${query}”` : ''}.` };
   },
 
   async set_timer({ minutes, label }) {
@@ -114,7 +147,7 @@ export async function runPlan(transcript, actions) {
       const h = handlers[action.tool];
       if (!h) throw new Error(`Unknown tool ${action.tool}`);
       const out = (await h(action.args)) || {};
-      await db.timeline.update(rowId, { status: 'done', result: out.result || null, link: out.link || null, note: out.note || null, undo: out.undo || null });
+      await db.timeline.update(rowId, { status: out.ready ? 'ready' : 'done', result: out.result || null, link: out.link || null, note: out.note || null, undo: out.undo || null, needNumber: out.needNumber || null });
       outcomes.push({ ...out, ok: true, tool: action.tool, timelineId: rowId });
     } catch (e) {
       await db.timeline.update(rowId, { status: 'failed', error: e.message });
@@ -124,12 +157,22 @@ export async function runPlan(transcript, actions) {
   return { runId, outcomes };
 }
 
-/** Open the link attached to an outcome (mailto / .ics / wa.me / maps). */
+/** Called when the user taps an Open link (the browser itself launches the app). Records that it was opened. */
+export async function markOpened(timelineId) {
+  if (timelineId) await db.timeline.update(timelineId, { status: 'opened' });
+}
+
+/** Calendar files are not links: this downloads the .ics. Other links are real <a href> elements. */
 export function openLink(link) {
-  if (!link) return;
-  if (link.kind === 'ics') return downloadIcs(link.event);
-  if (/^https?:/.test(link.url)) window.open(link.url, '_blank', 'noopener');
-  else window.location.href = link.url;
+  if (link?.kind === 'ics') downloadIcs(link.event);
+}
+
+/** Rebuild the link of a prepared action after the user saved a number. */
+export async function relink(action) {
+  const h = handlers[action.tool];
+  if (!h) return null;
+  const out = await h(action.args);
+  return { link: out.link, needNumber: out.needNumber || null, note: out.note };
 }
 
 /** Undo one timeline entry. */
@@ -144,3 +187,4 @@ export async function undoEntry(entry) {
 }
 
 export const canUndo = (entry) => entry.status === 'done' && !!entry.result;
+export const isReady = (o) => !!(o && o.ok && o.ready);

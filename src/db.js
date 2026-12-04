@@ -15,6 +15,8 @@ db.version(1).stores({
 });
 // v2: saved conversations. messages = [{ role: 'user'|'assistant'|'result', text, actions, outcomes, ts }]
 db.version(2).stores({ chats: '++id, updatedAt, createdAt' });
+// v3: phone numbers the user has saved or picked, so "message Riya" can open the right chat
+db.version(3).stores({ contacts: '++id, key' });
 
 /** Last few created items, sent to the agent so "that"/"it" follow-ups work. */
 export async function recentItems(limit = 6) {
