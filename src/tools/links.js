@@ -35,6 +35,7 @@ const APP_INFO = {
   youtube: { label: 'YouTube', web: (q) => (q ? `https://www.youtube.com/results?search_query=${enc(q)}` : 'https://www.youtube.com/'), app: true },
   spotify: { label: 'Spotify', web: (q) => (q ? `https://open.spotify.com/search/${enc(q)}` : 'https://open.spotify.com/'), app: true },
   instagram: { label: 'Instagram', web: (q) => (q ? `https://www.instagram.com/${enc(String(q).replace(/^@/, '').replace(/\s+/g, ''))}/` : 'https://www.instagram.com/'), app: true },
+  maps: { label: 'Google Maps', web: (q) => (q ? `https://www.google.com/maps/search/?api=1&query=${enc(q)}` : 'https://www.google.com/maps'), app: true },
   gmail: { label: 'Gmail', web: () => 'https://mail.google.com/', pkg: 'com.google.android.gm' },
   chrome: { label: 'Chrome', web: (q) => (q ? `https://www.google.com/search?q=${enc(q)}` : 'https://www.google.com/'), pkg: 'com.android.chrome' },
   camera: { label: 'Camera', web: () => null, action: 'android.media.action.IMAGE_CAPTURE', bestEffort: true },

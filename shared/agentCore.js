@@ -4,7 +4,7 @@
 
 import { ALL_TOOLS, validateAction } from './tools.js';
 import { mockPlan, mockBrief } from './mock.js';
-import { routeApps, appReply, COMMAND_WORDS } from './intents.js';
+import { routeApps, appReply, COMMAND_WORDS, LAUNCH_TOOLS, FALSE_CLAIM } from './intents.js';
 
 const DEFAULT_MODELS = {
   anthropic: 'claude-haiku-5-5',
@@ -186,6 +186,12 @@ const providers = {
 
 const COMMANDISH = COMMAND_WORDS;
 
+/** A model must never claim it launched, sent or called something: those only get prepared. */
+function honestReply(reply, actions) {
+  if (actions.some((x) => LAUNCH_TOOLS.has(x.tool)) && FALSE_CLAIM.test(reply || '')) return appReply(actions);
+  return reply;
+}
+
 /** True for ordinary conversation: nothing the rule-based planner or a command word would turn into an action. */
 function looksLikeChat(text, now, recent, userName) {
   return !COMMANDISH.test(text) && mockPlan(text, { now, recent, userName }).actions.length === 0;
@@ -211,7 +217,7 @@ async function lingChat(ling, { text, userName, env }) {
       ...ling,
       noTools: true,
       maxTokens: 300,
-      system: `You are Talk-to-Do, a friendly, brief voice assistant on the user's phone. The user's name is ${userName}. Reply in one to three short sentences, in the user's language. You can set reminders, add tasks and list items, draft emails, add calendar events, set timers and open maps; if it fits, mention one example the user could say. Never claim you opened, sent, called or did anything; you cannot launch apps from chat. If the user asks to open an app, send a message or navigate, tell them to say it as a command like "open Gilbert Hills on Maps".`,
+      system: `You are Talk-to-Do, a friendly, brief voice assistant on the user's phone. The user's name is ${userName}. Reply in one to three short sentences, in the user's language. You have no internet access or live data: never invent weather, news, prices or the time; say you can't look that up. You can set reminders, add tasks and list items, draft emails, add calendar events, set timers and open maps; if it fits, mention one example the user could say. Never claim you opened, sent, called or did anything; you cannot launch apps from chat. If the user asks to open an app, send a message or navigate, tell them to say it as a command like "open Gilbert Hills on Maps".`,
       text,
     });
     return out.reply || null;
@@ -260,7 +266,7 @@ export async function plan(body, env = process.env) {
       const actions = out.calls.map(validateAction).filter(Boolean);
       if (actions.length || out.reply) {
         const ask = actions.find((a) => a.tool === 'ask_user');
-        return { reply: ask?.args.question || out.reply || (actions.length === 1 ? 'Got it, 1 thing.' : `Got it, ${actions.length} things.`), actions: ask ? [ask] : actions, provider: 'ling', model: ling.model };
+        return { reply: honestReply(ask?.args.question || out.reply || (actions.length === 1 ? 'Got it, 1 thing.' : `Got it, ${actions.length} things.`), ask ? [ask] : actions), actions: ask ? [ask] : actions, provider: 'ling', model: ling.model };
       }
     } catch (e) {
       cooldown.set(ling.model, Date.now() + 60000);
@@ -314,5 +320,5 @@ export async function plan(body, env = process.env) {
     ask?.args.question ||
     out.reply ||
     (actions.length ? (actions.length === 1 ? 'Got it, 1 thing.' : `Got it, ${actions.length} things.`) : "I'm not sure what to do with that.");
-  return { reply, actions: ask ? [ask] : actions, provider, model: args.model };
+  return { reply: honestReply(reply, ask ? [ask] : actions), actions: ask ? [ask] : actions, provider, model: args.model };
 }

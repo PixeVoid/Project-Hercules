@@ -71,4 +71,32 @@ check('youtube search link', appLink('youtube', 'lofi beats').url === 'https://w
 check('spotify search link', appLink('spotify', 'arijit').url === 'https://open.spotify.com/search/arijit');
 check('intent url has package and Play Store fallback', androidIntent({ pkg: 'com.phonepe.app' }).includes('package=com.phonepe.app') && decodeURIComponent(androidIntent({ pkg: 'com.phonepe.app' })).includes('play.google.com/store/apps/details?id=com.phonepe.app'));
 check('camera action intent', androidIntent({ action: 'android.media.action.IMAGE_CAPTURE', fallback: 'https://x' }).includes('action=android.media.action.IMAGE_CAPTURE'));
+// ---- regression cases found by auditing natural phrasings ----
+const q = (s) => first(s)?.args?.query;
+check('"show me X on maps" drops "me"', q('show me gilbert hills on maps') === 'gilbert hills');
+check('nearest is not duplicated', q('where is the nearest petrol pump') === 'nearest petrol pump');
+check('open maps app', first('open maps')?.args.app === 'maps' && validateAction(first('open maps')) !== null);
+check('"send a whatsapp to dad saying ..." parses name and text', first('send a whatsapp to dad saying i reached')?.args.to === 'Dad' && first('send a whatsapp to dad saying i reached')?.args.text === 'I reached');
+check('"whatsapp mom hi"', first('whatsapp mom hi')?.args.to === 'Mom' && first('whatsapp mom hi')?.args.text === 'Hi');
+check('"text mom ..." is sms', first('text mom i am coming')?.args.channel === 'sms');
+check('play X defaults to youtube', first('play despacito')?.args.app === 'youtube' && first('play despacito')?.args.query === 'despacito');
+check('take a photo opens camera', first('take a photo')?.args.app === 'camera');
+check('how do i get to X navigates', first('how do i get to connaught place')?.args.mode === 'navigate');
+check('X near me searches maps', q('find restaurants near me') === 'restaurants near me');
+check('take me home navigates', first('take me home')?.args.mode === 'navigate');
+check('wifi toggle is honest', /can't flip/.test(appReply(routeApps('turn on wifi'))) && routeApps('turn on wifi')[0].args.app === 'settings');
+check('payments are honest', /can't make payments/.test(appReply(routeApps('pay 500 to riya'))) && routeApps('pay 500 to riya')[0].args.app === 'gpay');
+check('questions are not reminders', mockPlan('what is the weather today', { now: '2026-12-03T15:00:00+05:30' }).actions.length === 0);
+check('"start a 10 minute timer"', mockPlan('start a 10 minute timer').actions[0]?.tool === 'set_timer' && mockPlan('start a 10 minute timer').actions[0].args.minutes === 10);
+check('thanks gets a polite reply', /welcome/i.test(mockPlan('thanks').reply));
+check('plain "text me later" is not routed', routeApps('text me later') === null);
+
+// a model that claims it opened something gets its reply replaced
+{
+  const orig = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: "Sure, I've opened WhatsApp and sent your message!", tool_calls: [{ function: { name: 'send_message', arguments: JSON.stringify({ channel: 'whatsapp', to: 'Riya', text: 'Hello there' }) } }] } }] }) });
+  const out = await plan({ text: 'please say hello there to riya and also remind me tomorrow 9am to study', now: '2026-12-03T15:00:00+05:30' }, { LLM_PROVIDER: 'openai', LLM_API_KEY: 'k' });
+  globalThis.fetch = orig;
+  check('false claims from a model are replaced', out.actions[0]?.tool === 'send_message' && !/sent|opened/i.test(out.reply) && /Tap Approve/.test(out.reply), out.reply);
+}
 process.exit(fail);

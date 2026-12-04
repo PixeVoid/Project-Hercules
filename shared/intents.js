@@ -26,11 +26,15 @@ const ALIAS = Object.entries(APPS).flatMap(([app, names]) => names.map((n) => [n
 const NAMES_RE = ALIAS.map(([n]) => n.replace(/ /g, '\\s*')).join('|');
 const appOf = (name) => ALIAS.find(([n]) => n.replace(/\s+/g, '') === String(name).toLowerCase().replace(/\s+/g, ''))?.[1];
 
+export const APP_LABEL = { whatsapp: 'WhatsApp', telegram: 'Telegram', youtube: 'YouTube', spotify: 'Spotify', instagram: 'Instagram', maps: 'Google Maps', gmail: 'Gmail', chrome: 'Chrome', camera: 'Camera', settings: 'Settings', gpay: 'Google Pay', phonepe: 'PhonePe', paytm: 'Paytm', photos: 'Photos', playstore: 'Play Store', calculator: 'Calculator', clock: 'Clock', dialer: 'Phone' };
+
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').replace(/^[\s,.;:!?"'“”]+|[\s,.;:!?"'“”]+$/g, '').trim();
 const cap = (s) => s.replace(/\b([a-z])/g, (c) => c.toUpperCase());
 const CHANNEL = { whatsapp: 'whatsapp', 'whats app': 'whatsapp', wa: 'whatsapp', telegram: 'telegram', sms: 'sms', text: 'sms', message: 'sms', messages: 'sms' };
 const channelOf = (w) => CHANNEL[String(w || '').toLowerCase().replace(/\s+/g, ' ')];
 const TIMEY = /\b(today|tonight|tomorrow|kal|monday|tuesday|wednesday|thursday|friday|saturday|sunday|am|pm|morning|evening|afternoon|night|in \d+ (?:min|minute|hour)s?|at \d)\b/i;
+
+const withReply = (actions, reply) => Object.assign(actions, { reply });
 
 /** Returns an actions array for one clause, or null when it is not an app command. */
 export function appClause(raw) {
@@ -38,17 +42,36 @@ export function appClause(raw) {
   if (!t) return null;
   let m;
 
+  // ---- things a web app cannot do: say so, and offer the closest real action ----
+  if ((m = /^(?:turn|switch|toggle)\s+(on|off)\s+(?:the\s+)?(wi-?fi|bluetooth|flash\s*light|torch|airplane\s+mode|mobile\s+data|data|hotspot|do\s+not\s+disturb|dnd|location|gps|brightness|volume)$/i.exec(t)))
+    return withReply([{ tool: 'open_app', args: { app: 'settings' } }], `I can't flip ${m[2].toLowerCase()} from a web app. I can open Settings so you can switch it ${m[1].toLowerCase()} yourself. Tap Approve, then Open.`);
+  if ((m = /^(?:pay|send(?:\s+money)?|transfer|give)\s+(?:(?:rs\.?|₹|inr)\s*)?(\d[\d,.]*)?\s*(?:rupees|rs|inr)?\s*(?:to\s+(.+?))?(?:\s+(?:on|via|using|through|with)\s+(gpay|google\s*pay|phonepe|phone\s*pe|paytm))?$/i.exec(t)) && (m[1] || /money/i.test(t))) {
+    const app = m[3] ? appOf(m[3]) || 'gpay' : 'gpay';
+    return withReply([{ tool: 'open_app', args: { app } }], `I can't make payments for you. I can open ${APP_LABEL[app]} so you can pay${m[2] ? ` ${clean(m[2])}` : ''}${m[1] ? ` ${m[1]}` : ''} yourself. Tap Approve, then Open.`);
+  }
+  if (/^(?:take|click|snap|capture|shoot)\s+(?:a\s+|an\s+|my\s+)?(?:photo|picture|pic|selfie|snap)s?$/i.test(t)) return [{ tool: 'open_app', args: { app: 'camera' } }];
+
+  // ---- maps, natural phrasings ----
+  if ((m = /^(?:how\s+(?:do|can|should)\s+i\s+(?:get|go|reach|drive)\s+to|how\s+to\s+(?:get|go|reach)\s+to|way\s+to|route\s+to)\s+(.+)$/i.exec(t))) return [{ tool: 'open_maps', args: { query: clean(m[1]), mode: 'navigate' } }];
+  if ((m = /^take\s+me\s+(home|to\s+work|to\s+(?:the\s+)?office)$/i.exec(t))) return [{ tool: 'open_maps', args: { query: m[1].replace(/^to\s+(?:the\s+)?/i, ''), mode: 'navigate' } }];
+  if ((m = /^(?:find|search(?:\s+for)?|show|look\s+for)\s+(?:me\s+)?(.+?)\s+(?:near\s+me|nearby|around\s+me|near\s+here)$/i.exec(t))) return [{ tool: 'open_maps', args: { query: `${clean(m[1])} near me`, mode: 'search' } }];
+
   // ---- messages: "send hi to Siddhant Sawan on WhatsApp", "text Riya that I am late", "message Riya on telegram" ----
   if (!/\be-?mail\b/i.test(t)) {
     if ((m = new RegExp(`^(?:send|text|message|msg|tell|ping|dm|whatsapp|telegram)\\s+(?:a\\s+|an\\s+)?(?:(?:message|msg|text)\\s+)?(.+?)\\s+(?:to|for)\\s+(.+?)(?:\\s+(?:on|via|in|using|through|over)\\s+(${NAMES_RE}|sms|text|messages?))?$`, 'i').exec(t))) {
       const app = m[3] ? channelOf(m[3]) || appOf(m[3]) : null;
       const verbChan = /^(whatsapp|telegram)/i.exec(t)?.[1];
       const channel = app || (verbChan && channelOf(verbChan)) || (/^(?:text)\b/i.test(t) ? 'sms' : 'whatsapp');
+      const tail = /^(.+?)\s+(?:saying|that|says)\s+(.+)$/i.exec(clean(m[2]));
+      if (tail) m[2] = tail[1], m[1] = tail[2];
       if (['whatsapp', 'telegram', 'sms'].includes(channel) && m[1] && m[2]) return [{ tool: 'send_message', args: { channel, to: cap(clean(m[2])), text: clean(m[1]).replace(/^./, (c) => c.toUpperCase()) } }];
     }
     if ((m = new RegExp(`^(whatsapp|telegram|text|sms|message|msg|tell|ping|dm)\\s+(?:to\\s+)?(?:my\\s+)?([a-z][\\w.'-]*(?:\\s+[a-z][\\w.'-]*){0,2}?)\\s+(?:saying|that|to say|:)\\s+(.+?)(?:\\s+(?:on|via|in)\\s+(${NAMES_RE}|sms|text))?$`, 'i').exec(t))) {
       const channel = (m[4] && (channelOf(m[4]) || appOf(m[4]))) || channelOf(m[1]) || 'whatsapp';
       return [{ tool: 'send_message', args: { channel, to: cap(clean(m[2])), text: clean(m[3]).replace(/^./, (c) => c.toUpperCase()) } }];
+    }
+    if ((m = /^(whatsapp|telegram|text|sms|dm)\s+(?!me\b|a\b|an\b|to\b)([a-z][\w'-]*)\s+(.+)$/i.exec(t)) && !/\b(?:on|via)\s+(?:whatsapp|telegram)$/i.test(t)) {
+      return [{ tool: 'send_message', args: { channel: channelOf(m[1]) || 'whatsapp', to: cap(clean(m[2])), text: clean(m[3]).replace(/^./, (c) => c.toUpperCase()) } }];
     }
     // "tell Dad I will be late on whatsapp": the name is the first word (two if the second is capitalised)
     if ((m = new RegExp(`^(tell|message|msg|ping|dm|text)\\s+(?:to\\s+)?([A-Za-z][\\w'-]*(?:\\s+(?!(?:I|It|We|He|She|They)\\b)[A-Z][\\w'-]*)?)\\s+(?:that\\s+)?(.+?)\\s+(?:on|via|in)\\s+(${NAMES_RE})$`).exec(t)) && !/^that$/i.test(m[3])) {
@@ -62,16 +85,18 @@ export function appClause(raw) {
   }
 
   // ---- maps ----
-  if ((m = /^(?:open|show|find|search(?:\s+for)?|locate|look\s+up|see)\s+(.+?)\s+(?:on|in|using|with)\s+(?:google\s*)?maps?$/i.exec(t))) return [{ tool: 'open_maps', args: { query: clean(m[1]), mode: 'search' } }];
+  if ((m = /^(?:open|show(?:\s+me)?|find(?:\s+me)?|search(?:\s+for)?|locate|look\s+up|see)\s+(.+?)\s+(?:on|in|using|with)\s+(?:google\s*)?maps?$/i.exec(t))) return [{ tool: 'open_maps', args: { query: clean(m[1]), mode: 'search' } }];
   if ((m = /^(?:navigate|directions?|route|take\s+me|drive|go|guide\s+me|way)\s+(?:me\s+)?(?:to|for)\s+(.+?)(?:\s+(?:on|in|using|with)\s+(?:google\s*)?maps?)?$/i.exec(t))) return [{ tool: 'open_maps', args: { query: clean(m[1]), mode: 'navigate' } }];
   if ((m = /^(?:open\s+)?(?:google\s*)?maps?\s+(?:and\s+)?(?:search\s+|find\s+|show\s+)?(?:for\s+)?(.+)$/i.exec(t)) && !/^(?:app)$/i.test(m[1])) return [{ tool: 'open_maps', args: { query: clean(m[1]), mode: 'search' } }];
-  if ((m = /^(?:where\s+is|find\s+(?:me\s+)?(?:the\s+)?nearest|nearest|nearby)\s+(.+)$/i.exec(t))) return [{ tool: 'open_maps', args: { query: /nearest|nearby/i.test(t) ? `nearest ${clean(m[1])}` : clean(m[1]), mode: 'search' } }];
+  if ((m = /^(?:where\s+is|find\s+(?:me\s+)?(?:the\s+)?nearest|nearest|nearby)\s+(.+)$/i.exec(t))) return [{ tool: 'open_maps', args: { query: /nearest|nearby/i.test(t) && !/^(?:the\s+)?(?:nearest|nearby)/i.test(clean(m[1])) ? `nearest ${clean(m[1]).replace(/^the\s+/i, '')}` : clean(m[1]).replace(/^the\s+/i, ''), mode: 'search' } }];
 
   // ---- play / search inside apps: "play lofi on youtube", "search cats on youtube", "open Gilbert Hills on youtube" ----
   if ((m = new RegExp(`^(?:play|search(?:\\s+for)?|find|watch|open|show)\\s+(.+?)\\s+(?:on|in|using|with)\\s+(youtube|you tube|yt|spotify|instagram|insta|telegram)$`, 'i').exec(t))) {
     const app = appOf(m[2]);
     if (app) return [{ tool: 'open_app', args: { app, query: clean(m[1]) } }];
   }
+
+  if ((m = /^play\s+(?!on\b)(.+)$/i.exec(t)) && !/\b(?:on|in)\s+(?:youtube|spotify)$/i.test(t)) return [{ tool: 'open_app', args: { app: /\bspotify\b/i.test(t) ? 'spotify' : 'youtube', query: clean(m[1].replace(/\bsome\s+/i, '')) } }];
 
   // ---- calls (a time in the sentence means it is a reminder, not a call now) ----
   if ((m = /^(?:call|dial|phone|ring|make\s+a\s+call\s+to)\s+(.+)$/i.exec(t)) && !TIMEY.test(t)) return [{ tool: 'make_call', args: { to: cap(clean(m[1].replace(/^(?:my\s+)?/i, (x) => x))) } }];
@@ -97,12 +122,17 @@ export const COMMAND_WORDS = /\b(open|launch|start|navigate|directions?|route|ta
 
 /** Honest one-liner: nothing has happened yet, the user still taps Open. */
 export function appReply(actions) {
+  if (actions?.reply) return actions.reply;
   const a = actions[0];
   if (!a) return 'Got it.';
   const t = a.args;
   if (a.tool === 'send_message') return `Ready to message ${t.to}. Tap Approve, then Open to continue in ${t.channel === 'sms' ? 'Messages' : t.channel === 'telegram' ? 'Telegram' : 'WhatsApp'}. You press send.`;
   if (a.tool === 'open_maps') return `Ready to ${t.mode === 'navigate' ? 'navigate to' : 'search'} ${t.query} in Google Maps. Tap Approve, then Open.`;
   if (a.tool === 'make_call') return `Ready to call ${t.to}. Tap Approve, then Open to reach the dialer.`;
-  if (a.tool === 'open_app') return `Ready to open ${t.app}${t.query ? ` for “${t.query}”` : ''}. Tap Approve, then Open.`;
+  if (a.tool === 'open_app') return `Ready to open ${APP_LABEL[t.app] || t.app}${t.query ? ` for “${t.query}”` : ''}. Tap Approve, then Open.`;
   return 'Got it.';
 }
+
+/** Tools that only prepare something another app finishes: their replies must never claim it happened. */
+export const LAUNCH_TOOLS = new Set(['send_message', 'open_maps', 'make_call', 'open_app']);
+export const FALSE_CLAIM = /\b(opened|opening|i'?ll open|i will open|i'?ve (?:opened|sent|called)|sent|sending|calling|i'?ll (?:send|call)|done|launched|launching)\b/i;

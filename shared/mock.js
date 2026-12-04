@@ -116,6 +116,8 @@ import { appClause } from './intents.js';
 function planClause(raw, ctx) {
   const viaApp = appClause(raw);
   if (viaApp) return viaApp;
+  // Questions and small talk are conversation, not commands ("what is the weather today" is not a reminder).
+  if (/^(?:what|what's|whats|who|why|how|when|where|which|is|are|can|could|do|does|did|will|would|tell me|explain|define|give me|show me a)\b/i.test(clean(raw)) && !/^(?:what|when)\s+(?:time|day)\s+(?:is|do)\s+i\b/i.test(clean(raw))) return [];
   const c = clean(raw.replace(/^(please|also|can you|could you|i need you to)\s+/i, ''));
   const lc = c.toLowerCase();
   let m;
@@ -143,7 +145,7 @@ function planClause(raw, ctx) {
     }
   }
 
-  if ((m = /^(?:set\s+(?:a\s+)?)?timer\s+(?:for\s+)?(\d+)\s*(min(?:ute)?s?|hours?)(?:\s+for\s+(.*))?/.exec(lc))) {
+  if ((m = /^(?:start|set)\s+(?:a\s+)?(\d+)[\s-]*(min(?:ute)?s?|hours?)\s+timer(?:\s+for\s+(.*))?/.exec(lc)) || (m = /^(?:set\s+(?:a\s+)?)?timer\s+(?:for\s+)?(\d+)\s*(min(?:ute)?s?|hours?)(?:\s+for\s+(.*))?/.exec(lc))) {
     const mins = /^h/.test(m[2]) ? Number(m[1]) * 60 : Number(m[1]);
     return [{ tool: 'set_timer', args: { minutes: mins, ...(m[3] ? { label: clean(m[3]) } : {}) } }];
   }
@@ -239,11 +241,11 @@ export function mockPlan(text, { now, recent = [], userName = 'Me' } = {}) {
     .filter((s) => s && s.trim());
   const actions = clauses.flatMap((c) => planClause(c, ctx));
   if (!actions.length) {
-    const hi = /\b(hi|hello|hey|how are you|thanks|thank you)\b/i.test(text || '');
+    const t = String(text || '');
+    if (/\b(thanks|thank you|thx)\b/i.test(t)) return { reply: "You're welcome!", actions: [], mock: true };
+    if (/^\s*(hi|hello|hey|yo|good (morning|afternoon|evening)|how are you|what'?s up)\b/i.test(t)) return { reply: "Hey! I'm here. Tell me what to do, like 'remind me to drink water in 2 minutes'.", actions: [], mock: true };
     return {
-      reply: hi
-        ? "Hey! I'm doing great. Tell me something to do, like 'remind me to drink water in 2 minutes'."
-        : "I couldn't turn that into an action. Try something like 'add milk to groceries'.",
+      reply: "I'm offline right now, so I can only handle commands: reminders, tasks, lists, emails, events, timers, messages, calls, maps and opening apps. Try “open Gilbert Hills on Maps”.",
       actions: [],
       mock: true,
     };

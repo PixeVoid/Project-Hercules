@@ -141,7 +141,7 @@ export const STRETCH_TOOLS = [
     parameters: {
       type: 'object',
       properties: {
-        app: { type: 'string', enum: ['whatsapp', 'telegram', 'youtube', 'spotify', 'instagram', 'gmail', 'chrome', 'camera', 'settings', 'gpay', 'phonepe', 'paytm', 'photos', 'playstore', 'calculator', 'clock', 'dialer'] },
+        app: { type: 'string', enum: ['whatsapp', 'telegram', 'maps', 'youtube', 'spotify', 'instagram', 'gmail', 'chrome', 'camera', 'settings', 'gpay', 'phonepe', 'paytm', 'photos', 'playstore', 'calculator', 'clock', 'dialer'] },
         query: { type: 'string', description: 'Optional search or song/video to look for (youtube, spotify, instagram).' },
       },
       required: ['app'],
