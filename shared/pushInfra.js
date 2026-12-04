@@ -3,6 +3,24 @@
 //  - Dev and tests: in-memory store and setTimeout queue.
 import { createPush, verifyQstash } from './pushCore.js';
 
+// Vercel's Marketplace integrations add variables with a user-chosen prefix (e.g. KV_, STORAGE_, QSTASH_).
+// Accept any prefix by matching the variable name suffix.
+export function pickEnv(env, ...patterns) {
+  for (const re of patterns) {
+    const k = Object.keys(env).find((n) => re.test(n) && env[n]);
+    if (k) return env[k];
+  }
+  return undefined;
+}
+const redisUrl = (env) => env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL || pickEnv(env, /REST_API_URL$/, /REDIS_REST_URL$/, /^(?!QSTASH).*_REST_URL$/);
+const redisToken = (env) => env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN || pickEnv(env, /(?<!READ_ONLY)_REST_API_TOKEN$/, /REDIS_REST_TOKEN$/, /^(?!QSTASH).*_REST_TOKEN$/);
+const qstash = (env) => ({
+  token: env.QSTASH_TOKEN || pickEnv(env, /QSTASH_TOKEN$/),
+  current: env.QSTASH_CURRENT_SIGNING_KEY || pickEnv(env, /QSTASH_CURRENT_SIGNING_KEY$/),
+  next: env.QSTASH_NEXT_SIGNING_KEY || pickEnv(env, /QSTASH_NEXT_SIGNING_KEY$/),
+  url: env.QSTASH_URL || pickEnv(env, /QSTASH_URL$/),
+});
+
 // ---------- storage ----------
 export function memoryStore() {
   const m = new Map();
@@ -24,8 +42,8 @@ export function memoryStore() {
 }
 
 export function upstashStore(env) {
-  const url = (env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL || '').replace(/\/+$/, '');
-  const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;
+  const url = (redisUrl(env) || '').replace(/\/+$/, '');
+  const token = redisToken(env);
   const cmd = async (args) => {
     const r = await fetch(url, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(args) });
     const d = await r.json().catch(() => ({}));
@@ -54,7 +72,8 @@ function publicBase(env) {
 }
 
 export function qstashQueue(env) {
-  const base = (env.QSTASH_URL || 'https://qstash.upstash.io').replace(/\/+$/, '');
+  const q = qstash(env);
+  const base = (q.url || 'https://qstash.upstash.io').replace(/\/+$/, '');
   return {
     name: 'qstash',
     async publish(path, payload, notBeforeSec) {
@@ -62,13 +81,13 @@ export function qstashQueue(env) {
       if (!dest) throw new Error('PUBLIC_BASE_URL is not set');
       const r = await fetch(`${base}/v2/publish/${dest}${path}`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${env.QSTASH_TOKEN}`, 'content-type': 'application/json', 'Upstash-Not-Before': String(notBeforeSec), 'Upstash-Retries': '3' },
+        headers: { authorization: `Bearer ${q.token}`, 'content-type': 'application/json', 'Upstash-Not-Before': String(notBeforeSec), 'Upstash-Retries': '3' },
         body: JSON.stringify(payload),
       });
       if (!r.ok) throw new Error(`QStash HTTP ${r.status}: ${(await r.text()).slice(0, 120)}`);
     },
     async verify(rawBody, headers) {
-      return verifyQstash(rawBody, headers['upstash-signature'], [env.QSTASH_CURRENT_SIGNING_KEY, env.QSTASH_NEXT_SIGNING_KEY]);
+      return verifyQstash(rawBody, headers['upstash-signature'], [q.current, q.next]);
     },
   };
 }
@@ -109,8 +128,8 @@ export function webPushSender(env) {
 let cached;
 export function getPush(env = process.env) {
   if (cached) return cached;
-  const haveRedis = !!((env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL) && (env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN));
-  const haveQstash = !!(env.QSTASH_TOKEN && env.QSTASH_CURRENT_SIGNING_KEY);
+  const haveRedis = !!(redisUrl(env) && redisToken(env));
+  const haveQstash = !!(qstash(env).token && qstash(env).current);
   const store = haveRedis ? upstashStore(env) : memoryStore();
   const queue = haveQstash ? qstashQueue(env) : memoryQueue();
   const push = createPush({ env, store, queue, sender: webPushSender(env) });
