@@ -131,6 +131,11 @@ export const STRETCH_TOOLS = [
     },
   },
   {
+    name: 'open_url',
+    description: 'Prepare to open a website or a web search in the browser. Use a full https URL, or a Google search URL for searches. The user taps Open to launch it.',
+    parameters: { type: 'object', properties: { url: { type: 'string', description: 'https://… address.' } }, required: ['url'] },
+  },
+  {
     name: 'make_call',
     description: 'Prepare a phone call to a contact name or number. Opens the dialer; the user taps call.',
     parameters: { type: 'object', properties: { to: { type: 'string', description: 'Contact name or phone number.' } }, required: ['to'] },

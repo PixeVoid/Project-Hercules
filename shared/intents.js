@@ -36,6 +36,18 @@ const TIMEY = /\b(today|tonight|tomorrow|kal|monday|tuesday|wednesday|thursday|f
 
 const withReply = (actions, reply) => Object.assign(actions, { reply });
 
+const SITES = { google: 'https://www.google.com', amazon: 'https://www.amazon.in', flipkart: 'https://www.flipkart.com', facebook: 'https://www.facebook.com', twitter: 'https://x.com', x: 'https://x.com', linkedin: 'https://www.linkedin.com', github: 'https://github.com', wikipedia: 'https://www.wikipedia.org', netflix: 'https://www.netflix.com', reddit: 'https://www.reddit.com', chatgpt: 'https://chatgpt.com', claude: 'https://claude.ai', stackoverflow: 'https://stackoverflow.com', whatsappweb: 'https://web.whatsapp.com' };
+const URL_RE = /^(?:https?:\/\/\S+|(?:www\.)?[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:[/?#]\S*)?)$/i;
+
+/** Safe https URL from "example.com", "www.x.org/a" or "https://…". Anything else (javascript:, data:, file:) is refused. */
+export function toUrl(raw) {
+  const s = clean(raw).replace(/^<|>$/g, '');
+  if (/^(?:javascript|data|file|blob|vbscript):/i.test(s)) return null;
+  if (!URL_RE.test(s)) return null;
+  return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+}
+const searchUrl = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+
 /** Returns an actions array for one clause, or null when it is not an app command. */
 export function appClause(raw) {
   let t = clean(raw).replace(/^(?:please|pls|hey|ok(?:ay)?|can you|could you|will you|i want to|i wanna|i need to|let'?s)\s+/i, '');
@@ -50,6 +62,16 @@ export function appClause(raw) {
     return withReply([{ tool: 'open_app', args: { app } }], `I can't make payments for you. I can open ${APP_LABEL[app]} so you can pay${m[2] ? ` ${clean(m[2])}` : ''}${m[1] ? ` ${m[1]}` : ''} yourself. Tap Approve, then Open.`);
   }
   if (/^(?:take|click|snap|capture|shoot)\s+(?:a\s+|an\s+|my\s+)?(?:photo|picture|pic|selfie|snap)s?$/i.test(t)) return [{ tool: 'open_app', args: { app: 'camera' } }];
+
+  // ---- websites: "open google.com", "go to github.com in chrome" (before maps, which also understands "go to") ----
+  if ((m = /^(?:open|go\s+to|visit|browse(?:\s+to)?|load|take\s+me\s+to|launch)\s+(?:this\s+|the\s+|my\s+)?(?:website|web\s*site|site|page|link|url|web\s*page)?\s*(?:called\s+|named\s+)?(\S+?)(?:\s+(?:in|on|with|using)\s+(?:google\s+)?chrome(?:\s+browser)?)?$/i.exec(t))) {
+    const url = toUrl(m[1]) || SITES[m[1].toLowerCase().replace(/[^a-z]/g, '')];
+    if (url) return [{ tool: 'open_url', args: { url } }];
+  }
+  if ((m = /^(?:open\s+chrome\s+(?:and\s+)?(?:go\s+to|visit|open)|in\s+chrome\s+(?:open|go\s+to))\s+(\S+)$/i.exec(t))) {
+    const url = toUrl(m[1]) || SITES[m[1].toLowerCase().replace(/[^a-z]/g, '')];
+    if (url) return [{ tool: 'open_url', args: { url } }];
+  }
 
   // ---- maps, natural phrasings ----
   if ((m = /^(?:how\s+(?:do|can|should)\s+i\s+(?:get|go|reach|drive)\s+to|how\s+to\s+(?:get|go|reach)\s+to|way\s+to|route\s+to)\s+(.+)$/i.exec(t))) return [{ tool: 'open_maps', args: { query: clean(m[1]), mode: 'navigate' } }];
@@ -107,6 +129,13 @@ export function appClause(raw) {
     if (app === 'maps' && m[2]) return [{ tool: 'open_maps', args: { query: clean(m[2]), mode: 'search' } }];
     if (app) return [{ tool: 'open_app', args: { app, ...(m[2] ? { query: clean(m[2]) } : {}) } }];
   }
+  // ---- websites and web search (after app names, so "open youtube" stays an app) ----
+  if ((m = /^(?:google|search\s+google\s+for|search\s+the\s+web\s+for|web\s+search|look\s+up|search(?:\s+for)?)\s+(.+?)(?:\s+(?:on|in|using)\s+(?:google|chrome|the\s+web|the\s+internet))?$/i.exec(t)) && !/\b(?:maps?|youtube|spotify|instagram|telegram|whatsapp)\s*$/i.test(t))
+    return [{ tool: 'open_url', args: { url: searchUrl(clean(m[1])) } }];
+  if ((m = /^(?:open\s+)?(?:https?:\/\/\S+)$/i.exec(t))) {
+    const url = toUrl(t.replace(/^open\s+/i, ''));
+    if (url) return [{ tool: 'open_url', args: { url } }];
+  }
   return null;
 }
 
@@ -118,7 +147,9 @@ export function routeApps(text) {
 }
 
 /** Words that show a sentence is a command, so it must not be answered as small talk. */
-export const COMMAND_WORDS = /\b(open|launch|start|navigate|directions?|route|take me|go to|call|dial|ring|play|search|find|show|watch|send|tell|ping|dm|whatsapp|telegram|instagram|youtube|spotify|maps|gpay|paytm|phonepe|camera|settings|gmail|chrome|remind|reminder|e-?mail|mail|add|put|schedule|meeting|meet|timer|set|buy|pack|text|sms|message|note|task|todo|list|calendar|alarm|book|cancel|move|change|make it|yaad|dilana|kal|baje)\b/i;
+export const COMMAND_WORDS = /\b(open|google|visit|browse|website|chrome|launch|start|navigate|directions?|route|take me|go to|call|dial|ring|play|search|find|show|watch|send|tell|ping|dm|whatsapp|telegram|instagram|youtube|spotify|maps|gpay|paytm|phonepe|camera|settings|gmail|chrome|remind|reminder|e-?mail|mail|add|put|schedule|meeting|meet|timer|set|buy|pack|text|sms|message|note|task|todo|list|calendar|alarm|book|cancel|move|change|make it|yaad|dilana|kal|baje)\b/i;
+
+export const hostOf = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.hostname.includes('google.') && x.pathname === '/search' ? ` (search for “${x.searchParams.get('q')}”)` : ''); } catch { return u; } };
 
 /** Honest one-liner: nothing has happened yet, the user still taps Open. */
 export function appReply(actions) {
@@ -128,11 +159,12 @@ export function appReply(actions) {
   const t = a.args;
   if (a.tool === 'send_message') return `Ready to message ${t.to}. Tap Approve, then Open to continue in ${t.channel === 'sms' ? 'Messages' : t.channel === 'telegram' ? 'Telegram' : 'WhatsApp'}. You press send.`;
   if (a.tool === 'open_maps') return `Ready to ${t.mode === 'navigate' ? 'navigate to' : 'search'} ${t.query} in Google Maps. Tap Approve, then Open.`;
+  if (a.tool === 'open_url') return `Ready to open ${hostOf(t.url)}. Tap Approve, then Open.`;
   if (a.tool === 'make_call') return `Ready to call ${t.to}. Tap Approve, then Open to reach the dialer.`;
   if (a.tool === 'open_app') return `Ready to open ${APP_LABEL[t.app] || t.app}${t.query ? ` for “${t.query}”` : ''}. Tap Approve, then Open.`;
   return 'Got it.';
 }
 
 /** Tools that only prepare something another app finishes: their replies must never claim it happened. */
-export const LAUNCH_TOOLS = new Set(['send_message', 'open_maps', 'make_call', 'open_app']);
+export const LAUNCH_TOOLS = new Set(['send_message', 'open_maps', 'make_call', 'open_app', 'open_url']);
 export const FALSE_CLAIM = /\b(opened|opening|i'?ll open|i will open|i'?ve (?:opened|sent|called)|sent|sending|calling|i'?ll (?:send|call)|done|launched|launching)\b/i;

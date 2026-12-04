@@ -86,6 +86,17 @@ const handlers = {
     return { ready: true, link: { url: mapsUrl({ query, mode }), label: mode === 'navigate' ? 'Start navigation' : 'Open Google Maps', kind: 'maps' }, note: mode === 'navigate' ? 'Opens Google Maps with directions ready. You press Start.' : 'Opens Google Maps at this place.' };
   },
 
+  async open_url({ url }) {
+    if (!/^https?:\/\//i.test(url)) throw new Error('Only http and https addresses can be opened.');
+    let host = url;
+    try {
+      host = new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      throw new Error('That is not a valid address.');
+    }
+    return { ready: true, link: { url, label: /google\.[a-z.]+\/search/.test(url) ? 'Search Google' : `Open ${host}`, kind: 'web', newTab: true }, note: 'Opens in a new browser tab.' };
+  },
+
   async open_app({ app, query }) {
     const link = appLink(app, query);
     if (!link) throw new Error(`${appLabel(app)} can only be opened from an Android phone.`);

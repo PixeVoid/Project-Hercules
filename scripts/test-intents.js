@@ -91,6 +91,23 @@ check('"start a 10 minute timer"', mockPlan('start a 10 minute timer').actions[0
 check('thanks gets a polite reply', /welcome/i.test(mockPlan('thanks').reply));
 check('plain "text me later" is not routed', routeApps('text me later') === null);
 
+// ---- websites and Chrome ----
+const url = (s) => first(s)?.args?.url;
+check('open chrome is the app', first('open chrome')?.args.app === 'chrome');
+check('open a domain', url('open google.com') === 'https://google.com');
+check('open this website <url>', url('open this website https://www.wikipedia.org/wiki/India') === 'https://www.wikipedia.org/wiki/India');
+check('known site name', url('open amazon') === 'https://www.amazon.in');
+check('go to <domain> in chrome beats maps', first('go to github.com in chrome')?.tool === 'open_url' && url('go to github.com in chrome') === 'https://github.com');
+check('go to a place is still maps', first('go to the airport')?.tool === 'open_maps');
+check('open chrome and go to <site>', url('open chrome and go to flipkart.com') === 'https://flipkart.com');
+check('web search', url('google best pizza near me') === 'https://www.google.com/search?q=best%20pizza%20near%20me' && url('search for cheap flights')?.includes('cheap%20flights'));
+check('youtube search stays an app action', first('search lofi on youtube')?.tool === 'open_app');
+check('open youtube stays the app', first('open youtube')?.tool === 'open_app');
+check('javascript: and data: URLs are refused', routeApps('open javascript:alert(1)') === null && routeApps('open data:text/html,hi') === null);
+check('unknown bare word is not hijacked', routeApps('open xyz') === null);
+check('open_url validates', validateAction(first('open google.com')) !== null);
+check('open_url reply is honest', /Tap Approve, then Open/.test(appReply(routeApps('open google.com'))));
+
 // a model that claims it opened something gets its reply replaced
 {
   const orig = globalThis.fetch;

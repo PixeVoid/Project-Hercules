@@ -38,6 +38,7 @@ const FIELDS = {
     ['location', 'Where', 'text'],
   ],
   make_call: [['to', 'Who or number', 'text']],
+  open_url: [['url', 'Address', 'text']],
   open_app: [['query', 'Search / play (optional)', 'text']],
   send_message: [
     ['to', 'To', 'text'],
